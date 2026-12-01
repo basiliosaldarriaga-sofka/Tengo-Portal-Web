@@ -64,3 +64,8 @@ El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
 - Antes de crear un Page Object o locator, revisar si ya existe.
 - Antes de dar una tarea por terminada: ejecutar `npm run typecheck` y los tests afectados.
 - Si un test falla, no lo "arregles" subiendo timeouts; diagnostica la causa.
+- Antes de escribir un caso negativo, identificar el resultado esperado real
+  en la app (modal, mensaje de campo, botón deshabilitado). Casos con
+  resultados distintos van en tests distintos, nunca en el mismo arreglo.
+- No hacer `click()` sobre elementos que pueden estar deshabilitados: verificar
+  primero el estado con `toBeDisabled()` / `toBeEnabled()`.
