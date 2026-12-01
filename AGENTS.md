@@ -1,0 +1,66 @@
+# AGENTS.md
+
+## Contexto
+Automatización E2E del portal web Tengo con Playwright + TypeScript.
+El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
+
+## Stack
+- Playwright Test, TypeScript (strict), Node.js
+- Módulos: `nodenext` (ver `tsconfig.json`)
+- Reportes: HTML en `playwright-report/`
+- CI: GitHub Actions (`.github/workflows/playwright.yml`)
+
+## Estructura y responsabilidades
+- `locators/`  → Selectores por página. Sin acciones ni assertions.
+- `pages/`     → Page Objects: acciones de negocio y métodos `expect*`.
+- `components/`→ Partes reutilizables de UI (header, modales) compartidas entre páginas.
+- `flows/`     → Secuencias que combinan VARIAS páginas. No crear un flow
+                 si una sola página lo resuelve.
+- `fixtures/`  → Fixtures de Playwright que entregan Page Objects ya construidos.
+- `data/`      → Datos de prueba. Nunca credenciales reales.
+- `utils/`     → Helpers genéricos sin lógica de negocio.
+- `tests/`     → Specs `*.spec.ts`. Importan `test` y `expect` desde `fixtures/`.
+
+## Locators (`locators/`)
+- Archivo `<nombre>Locators.ts` que exporta la función `<nombre>Locators(page: Page)`
+  y el tipo `export type <Nombre>Locators = ReturnType<typeof <nombre>Locators>`.
+- Orden de preferencia: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId.
+- Prohibido XPath y CSS basado en estructura del DOM.
+- Propiedades en español, camelCase; botones con prefijo `btn` (ej. `btnIngresar`).
+- Elementos de un modal se acotan con `page.getByRole('dialog')`.
+
+## Page Objects (`pages/`)
+- Una clase por página: `<Nombre>Page`, recibe `page: Page` en el constructor.
+- Locators en `private readonly ui: <Nombre>Locators`; los tests nunca acceden a `ui`.
+- Métodos = acciones de negocio (`login`), no clics sueltos.
+- Assertions de la página viven en métodos con prefijo `expect` (ej. `expectErrorLogin`).
+- `goto()` usa rutas relativas; el dominio viene de `baseURL`.
+- Todos los métodos declaran su tipo de retorno (`Promise<void>`, etc.).
+
+## Tests (`tests/`)
+- Nombre del archivo: `<feature>.<tipo>.spec.ts` (ej. `login.negative.spec.ts`).
+- Títulos de test en español, describiendo el comportamiento esperado.
+- Un test = un comportamiento. Tests independientes: no dependen del orden ni del estado de otros.
+- Casos con la misma lógica y distintos datos se parametrizan con un arreglo, no se copian.
+- En el test solo se permiten assertions a nivel de página (ej. `toHaveURL`);
+  las de elementos van en los métodos `expect*` del Page Object.
+
+## Convenciones generales
+- Idioma: nombres de variables, métodos y propiedades en español (excepto `goto`
+  y términos técnicos estándar). Textos de UI se dejan tal cual están en la app.
+- Prohibido `waitForTimeout` y `page.waitForSelector`; usar auto-waiting y web-first assertions.
+- No usar `any`. No dejar `test.only` ni `console.log` en commits.
+
+## Comandos
+- `npm test` / `npx playwright test`          → correr todo
+- `npx playwright test --ui`                  → modo UI
+- `npx playwright test --grep @negative`      → por etiqueta
+- `npx playwright show-report`                → abrir reporte
+- `npm run typecheck`                         → `tsc --noEmit`
+
+## Reglas para el agente
+- No modificar `playwright.config.ts`, `tsconfig.json` ni el workflow de CI sin avisar.
+- No commitear credenciales, `.env` ni reportes generados.
+- Antes de crear un Page Object o locator, revisar si ya existe.
+- Antes de dar una tarea por terminada: ejecutar `npm run typecheck` y los tests afectados.
+- Si un test falla, no lo "arregles" subiendo timeouts; diagnostica la causa.

@@ -1,8 +1,8 @@
 import { Page, expect } from '@playwright/test';
-import { loginLocators } from '../locators/loginLocators';
+import { loginLocators, LoginLocators } from '../locators/loginLocators';
 
 export class LoginPage {
-  private readonly ui;
+  private readonly ui: LoginLocators
 
   constructor(private readonly page: Page) {
     this.ui = loginLocators(page);

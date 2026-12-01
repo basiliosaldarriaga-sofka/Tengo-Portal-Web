@@ -1,14 +1,22 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
+// tests/login.negative.spec.ts
+import { test, expect } from '../fixtures/pages';
 
-test('Login con usuario y clave incorrectos', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+const casosNegativos = [
+  { nombre: 'usuario y clave incorrectos', usuario: 'qwer', clave: 'qwer1234' },
+  { nombre: 'usuario vacío', usuario: '', clave: 'qwer1234' },
+  { nombre: 'clave vacía', usuario: 'qwer', clave: '' },
+];
 
-  await loginPage.goto();
-  await loginPage.login('qwer', 'qwer1234');
+test.describe('Login - casos negativos', () => {
+  for (const caso of casosNegativos) {
+    test(`Login con ${caso.nombre}`, async ({ loginPage, page }) => {
+      await loginPage.goto();
+      await loginPage.login(caso.usuario, caso.clave);
 
-  await loginPage.expectErrorLogin();
-  await loginPage.cerrarErrorLogin();
+      await loginPage.expectErrorLogin();
+      await loginPage.cerrarErrorLogin();
 
-  await expect(page).toHaveURL(/login/);
+      await expect(page).toHaveURL(/login/);
+    });
+  }
 });

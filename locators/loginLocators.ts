@@ -9,4 +9,8 @@ export const loginLocators = (page: Page) => ({
 errorTitulo: page.getByText(/We couldn.t sign you in/),
 errorMensaje: page.getByText('Check your username and password and try again.'),
 btnEntendido: page.getByRole('button', { name: 'Understood' }),
+
+
 });
+
+export type LoginLocators = ReturnType<typeof loginLocators>;
