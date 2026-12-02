@@ -1,21 +1,29 @@
 // tests/login.negative.spec.ts
 import { test, expect } from '../fixtures/pages';
+import { invalidUser } from '../data/credentials';
 
-const casosNegativos = [
-  { nombre: 'usuario y clave incorrectos', usuario: 'qwer', clave: 'qwer1234' },
-  { nombre: 'usuario vacío', usuario: '', clave: 'qwer1234' },
-  { nombre: 'clave vacía', usuario: 'qwer', clave: '' },
+const casosCamposVacios = [
+  { nombre: 'usuario vacío', usuario: '', clave: invalidUser.contrasena },
+  { nombre: 'clave vacía', usuario: invalidUser.usuario, clave: '' },
 ];
 
 test.describe('Login - casos negativos', () => {
-  for (const caso of casosNegativos) {
+  test('Login con usuario y clave incorrectos', async ({ loginPage, page }) => {
+    await loginPage.goto();
+    await loginPage.login(invalidUser.usuario, invalidUser.contrasena);
+
+    await loginPage.expectErrorLogin();
+    await loginPage.cerrarErrorLogin();
+
+    await expect(page).toHaveURL(/login/);
+  });
+
+  for (const caso of casosCamposVacios) {
     test(`Login con ${caso.nombre}`, async ({ loginPage, page }) => {
       await loginPage.goto();
-      await loginPage.login(caso.usuario, caso.clave);
+      await loginPage.diligenciarCredenciales(caso.usuario, caso.clave);
 
-      await loginPage.expectErrorLogin();
-      await loginPage.cerrarErrorLogin();
-
+      await loginPage.expectBotonIngresarDeshabilitado();
       await expect(page).toHaveURL(/login/);
     });
   }
