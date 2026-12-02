@@ -19,6 +19,7 @@ export class LoginPage {
 
   async login(usuario: string, contrasena: string): Promise<void> {
     await this.diligenciarCredenciales(usuario, contrasena);
+    await expect(this.ui.btnIngresar).toBeEnabled();
     await this.ui.btnIngresar.click();
   }
 

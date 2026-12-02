@@ -3,6 +3,7 @@ import { test, expect } from '../fixtures/pages';
 import { invalidUser } from '../data/credentials';
 
 const casosCamposVacios = [
+  { nombre: 'ambos campos vacíos', usuario: '', clave: '' },
   { nombre: 'usuario vacío', usuario: '', clave: invalidUser.contrasena },
   { nombre: 'clave vacía', usuario: invalidUser.usuario, clave: '' },
 ];

@@ -55,6 +55,9 @@ Framework de automatización E2E para el **portal web de TENGO** (fintech de Hon
 - En `tests/` solo se permiten assertions a nivel de página (`toHaveURL`, `toHaveTitle`), invocaciones a métodos `expect*` de Pages/Components/Flows, o assertions sobre datos de dominio devueltos por ellos.
 - Para datos financieros: prevenir duplicación de transacciones, interferencia en paralelo y exposición de información sensible. No ejecutar ciclos repetitivos sin verificar precondiciones y autorización del ambiente.
 
+- Antes de escribir un caso negativo, identificar el resultado esperado real en el portal. Agrupar solo casos con el mismo comportamiento esperado.
+- Si un elemento puede estar deshabilitado, verificar su estado con toBeEnabled() antes de hacer clic o con toBeDisabled() si el caso valida que no se puede usar.
+
 ## Convenciones de código
 - Idioma: nombres de variables, métodos, tipos y propiedades en español (salvo `goto` y términos técnicos estándar). Textos visibles de la UI se dejan tal cual aparecen en la app.
 - **Prohibido:** `waitForTimeout`, `page.waitForSelector`, `any`, `test.only` y `console.log` en código versionado. Usar auto-waiting y web-first assertions (`await expect(...).toBeVisible()`).
