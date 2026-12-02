@@ -18,3 +18,17 @@ export function obtenerCredencialesAgente(): CredencialesUsuario | null {
 
   return { usuario, contrasena };
 }
+
+export function obtenerCredencialesPortal(): CredencialesUsuario | null {
+  const usuario = process.env.PORTAL_USER?.trim();
+  const contrasena = process.env.PORTAL_PASSWORD?.trim();
+  return usuario && contrasena ? { usuario, contrasena } : null;
+}
+
+export function credencialesValidas(): CredencialesUsuario {
+  const credenciales = obtenerCredencialesPortal();
+  if (!credenciales) {
+    throw new Error('Define PORTAL_USER y PORTAL_PASSWORD para ejecutar el setup de autenticación.');
+  }
+  return credenciales;
+}

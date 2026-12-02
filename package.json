@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "auth": "playwright test -c playwright.setup.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "qa:report": "playwright test tests/login.negative.spec.ts --reporter=html,./utils/reporteQa.ts --trace=off"
