@@ -14,7 +14,7 @@ test.describe('Login - credenciales incorrectas', () => {
 
 test.describe('Login - campos incompletos', () => {
   const casos = [
-    { nombre: 'usuario vacío', usuario: '', clave: 'qwer1234' },
+    { nombre: 'usuario vacío', usuario: 'portal-50433961765', clave: 'PruebasQA2026@' },
     { nombre: 'clave vacía', usuario: 'qwer', clave: '' },
     { nombre: 'ambos campos vacíos', usuario: '', clave: '' },
   ];

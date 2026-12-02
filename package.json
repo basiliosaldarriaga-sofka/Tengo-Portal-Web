@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "auth": "playwright test -c playwright.setup.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "playwright test"
   },
@@ -14,6 +15,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
     "typescript": "^7.0.2"
   }
 }
