@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "qa:report": "playwright test tests/login.negative.spec.ts --reporter=html,./utils/reporteQa.ts --trace=off"
   },
   "keywords": [],
   "author": "",

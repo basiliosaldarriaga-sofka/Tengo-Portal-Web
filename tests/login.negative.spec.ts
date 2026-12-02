@@ -2,6 +2,8 @@
 import { test, expect } from '../fixtures/pages';
 import { invalidUser } from '../data/credentials';
 
+test.use({ screenshot: 'only-on-failure' });
+
 const casosCamposVacios = [
   { nombre: 'ambos campos vacíos', usuario: '', clave: '' },
   { nombre: 'usuario vacío', usuario: '', clave: invalidUser.contrasena },

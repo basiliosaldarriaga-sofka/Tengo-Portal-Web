@@ -1,11 +1,46 @@
 import { test as base } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
+import { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';
+import { obtenerCredencialesAgente } from '../data/credentials';
 
-type Pages = { loginPage: LoginPage };
+const tiempoParaOtpManual = 120_000;
+
+type Pages = {
+  loginPage: LoginPage;
+  recargaBilleteraPage: RecargaBilleteraPage;
+  iniciarSesionAgente: () => Promise<void>;
+};
 
 export const test = base.extend<Pages>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  recargaBilleteraPage: async ({ page }, use) => {
+    await use(new RecargaBilleteraPage(page));
+  },
+  iniciarSesionAgente: async ({ loginPage, headless }, use, infoPrueba) => {
+    await use(async () => {
+      const credenciales = obtenerCredencialesAgente();
+      test.skip(!credenciales, 'Requiere definir TENGO_AGENTE_USER y TENGO_AGENTE_PASSWORD');
+      if (!credenciales) return;
+
+      await loginPage.goto();
+      await loginPage.login(credenciales.usuario, credenciales.contrasena);
+
+      if (await loginPage.requiereCodigoVerificacion()) {
+        if (headless) {
+          throw new Error('El portal solicitó un OTP. Ejecuta el escenario con --headed para ingresarlo manualmente.');
+        }
+
+        infoPrueba.setTimeout(infoPrueba.timeout + tiempoParaOtpManual);
+        await test.step('Ingresa y confirma manualmente el OTP en el navegador', async () => {
+          await loginPage.expectInicioDespuesDeOtp(tiempoParaOtpManual);
+        });
+        return;
+      }
+
+      await loginPage.expectInicio();
+    });
   },
 });
 

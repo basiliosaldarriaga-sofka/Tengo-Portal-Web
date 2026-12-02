@@ -4,6 +4,8 @@
 .env.*
 !.env.example
 
+/resources/recarga-billetera.csv
+
 # Playwright
 node_modules/
 /test-results/

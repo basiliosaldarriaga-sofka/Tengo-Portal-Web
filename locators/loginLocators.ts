@@ -4,9 +4,9 @@ export const loginLocators = (page: Page) => {
   const modalOtp = page.getByRole('dialog');
 
   return {
-    usuario: page.getByPlaceholder('Username'),
-    contrasena: page.getByPlaceholder('Password'),
-    btnIngresar: page.getByRole('button', { name: 'Sign in' }),
+    usuario: page.getByPlaceholder(/^(?:Username|Usuario)$/),
+    contrasena: page.getByPlaceholder(/^(?:Password|Contraseña)$/),
+    btnIngresar: page.getByRole('button', { name: /^(?:Sign in|Ingresar)$/ }),
 
     // Modal error de login
     errorTitulo: page.getByText(/We couldn.t sign you in/),
