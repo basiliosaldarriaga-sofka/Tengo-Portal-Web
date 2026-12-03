@@ -7,7 +7,7 @@ El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
 ## Stack
 - Playwright Test, TypeScript (strict), Node.js
 - Módulos: `nodenext` (ver `tsconfig.json`)
-- Reportes: HTML en `playwright-report/`
+- Reportes: HTML en `playwright-report/` y Allure en `allure-results/` (para el VOLT QA Dashboard)
 - CI: GitHub Actions (`.github/workflows/playwright.yml`)
 
 ## Estructura y responsabilidades
@@ -44,6 +44,25 @@ El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
 - Casos con la misma lógica y distintos datos se parametrizan con un arreglo, no se copian.
 - En el test solo se permiten assertions a nivel de página (ej. `toHaveURL`);
   las de elementos van en los métodos `expect*` del Page Object.
+
+## Trazabilidad y reportes (VOLT QA Dashboard)
+Los resultados de este repo alimentan el dashboard unificado de QA (repo `VOLT-QA-Dashboard`), que lee `allure-results/`.
+Contrato completo: `docs/CONTRATO_RESULTADOS.md` en ese repo.
+- Todo título de test empieza con un ID único: `[WEB-NN] <comportamiento esperado>`. Un ID nunca se reutiliza;
+  en tests parametrizados cada caso del arreglo lleva su `id`.
+- Todo test llama primero a `etiquetarCaso()` (`utils/reporte.ts`) con `funcionalidad`, `historia` y `severidad`.
+- `historia` = `AB#<ID de Azure Boards> - <título>`; mientras no exista el ID, `AB#PENDIENTE - <título>`.
+- `severidad`: `blocker` (impide el flujo principal), `critical`, `normal`, `minor`, `trivial`.
+- Suites por etiqueta de Playwright: `{ tag: '@smoke' }` para el camino crítico; sin etiqueta = regresión;
+  `@quarantine` para pruebas inestables apartadas. Scripts: `npm run test:smoke` / `npm run test:regression`.
+- Cada método de negocio de un Page Object va dentro de `test.step('<acción en español>')`, y en cada pantalla
+  clave se llama a `capturarEvidencia(page, 'Evidencia — <pantalla>')` (`utils/evidencia.ts`). La captura final
+  de cada test la hace sola la fixture `evidenciaFinal`.
+- `allure-playwright` va con `detail: false`: sin eso, el reporte registra cada `fill` con su valor (contraseñas).
+- Pantalla nueva = agregar su nodo en `flow-map.json` (patrones `code` sobre el código del test y `steps` sobre
+  los nombres de los pasos), para que aparezca en el Mapa de Flujos.
+- Las pruebas exploratorias (títulos con "explorar") no van al dashboard: el hub las excluye.
+- Nunca poner credenciales ni datos reales en títulos, pasos o mensajes: el reporte se comparte.
 
 ## Convenciones generales
 - Idioma: nombres de variables, métodos y propiedades en español (excepto `goto`

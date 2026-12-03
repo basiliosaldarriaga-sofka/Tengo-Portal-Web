@@ -1,0 +1,29 @@
+{
+  "$comentario": "Mapa de Flujos del Portal Web. code = regex sobre título + código del test; steps = regex sobre el nombre de cada paso (test.step). Formato: docs/CONTRATO_RESULTADOS.md del VOLT QA Dashboard.",
+  "defaultNode": "login",
+  "exclude": "explorar",
+  "nodes": [
+    { "id": "login", "title": "Login Portal", "subtitle": "Usuario y contraseña", "icon": "idcard", "x": 140, "y": 168,
+      "code": "loginPage\\.(goto|login|completarCredenciales)",
+      "steps": "pantalla de login|credenciales en el login|iniciar sesión" },
+    { "id": "campos", "title": "Campos obligatorios", "subtitle": "Ingresar deshabilitado", "icon": "receipt", "x": 480, "y": 62,
+      "code": "expectIngresarDeshabilitado",
+      "steps": "deshabilitado|campos incompletos" },
+    { "id": "error", "title": "Error de credenciales", "subtitle": "Modal de rechazo", "icon": "bell", "x": 480, "y": 274,
+      "code": "expectErrorLogin|cerrarErrorLogin",
+      "steps": "modal de error|credenciales incorrect" },
+    { "id": "otp", "title": "Verificación OTP", "subtitle": "Código ingresado a mano", "icon": "lock", "x": 820, "y": 168,
+      "code": "@otp",
+      "steps": "otp" },
+    { "id": "home", "title": "Home Portal", "subtitle": "Pagos, remesas y accesos", "icon": "wallet", "x": 1160, "y": 168,
+      "code": "homePage\\.",
+      "steps": "home" }
+  ],
+  "stepOrder": ["campos", "error", "home", "otp", "login"],
+  "edges": [
+    { "from": "login", "to": "campos", "label": "Campos incompletos", "dashed": true },
+    { "from": "login", "to": "error", "label": "Credenciales inválidas" },
+    { "from": "login", "to": "otp", "label": "Credenciales válidas" },
+    { "from": "otp", "to": "home", "label": "OTP correcto" }
+  ]
+}

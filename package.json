@@ -6,7 +6,9 @@
   "scripts": {
     "auth": "playwright test -c playwright.setup.config.ts",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke --grep-invert explorar",
+    "test:regression": "playwright test --grep-invert \"@quarantine|explorar\""
   },
   "keywords": [],
   "author": "",
@@ -15,6 +17,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "allure-js-commons": "^3.15.0",
+    "allure-playwright": "^3.15.0",
     "dotenv": "^18.0.10",
     "typescript": "^7.0.2"
   }
