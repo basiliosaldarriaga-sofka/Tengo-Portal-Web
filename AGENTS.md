@@ -63,6 +63,8 @@ Framework de automatización E2E para el **portal web de TENGO** (fintech de Hon
 - **Prohibido:** `waitForTimeout`, `page.waitForSelector`, `any`, `test.only` y `console.log` en código versionado. Usar auto-waiting y web-first assertions (`await expect(...).toBeVisible()`).
 - Preservar comentarios y documentación existente no relacionada con el cambio.
 
+- El idioma predeterminado es `en-US`. Un spec puede fijar otro idioma cuando sus locators se hayan verificado en ese idioma. Usa el snapshot de accesibilidad de la ejecuci?n para comprobar los nombres.
+
 ## Seguridad obligatoria (proyecto financiero)
 1. Prohibido usar datos reales de clientes en ejemplos, pruebas, logs o prompts.
 2. Prohibido escribir o registrar credenciales, contraseñas reales, tokens o secretos en código, logs, reportes o archivos de instrucciones.

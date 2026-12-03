@@ -1,8 +1,9 @@
-import { test, expect } from '../fixtures/pages';
+import { test } from '../fixtures/pages';
 import { obtenerCredencialesPortal } from '../data/credentials';
 
 test.describe('Login - flujo exitoso', () => {
-  test('Login con credenciales válidas', async ({ loginPage, page }) => {
+  test('Login con credenciales válidas redirige al home', { tag: '@otp' }, async ({ loginPage, homePage }) => {
+    test.setTimeout(180_000);
     const credenciales = obtenerCredencialesPortal();
     test.skip(!credenciales, 'Requiere definir PORTAL_USER y PORTAL_PASSWORD.');
     if (!credenciales) return;
@@ -12,6 +13,7 @@ test.describe('Login - flujo exitoso', () => {
     await loginPage.goto();
     await loginPage.login(usuario, contrasena);
 
-    await expect(page).not.toHaveURL(/login/);
+    // Si aparece el OTP, ingrésalo a mano: espera hasta 2 min y medio.
+    await homePage.expectCargada(150_000);
   });
 });

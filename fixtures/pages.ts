@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';
 import { obtenerCredencialesAgente } from '../data/credentials';
@@ -7,6 +8,7 @@ const tiempoParaOtpManual = 120_000;
 
 type Pages = {
   loginPage: LoginPage;
+  homePage: HomePage;
   recargaBilleteraPage: RecargaBilleteraPage;
   iniciarSesionAgente: () => Promise<void>;
 };
@@ -14,6 +16,9 @@ type Pages = {
 export const test = base.extend<Pages>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
   },
   recargaBilleteraPage: async ({ page }, use) => {
     await use(new RecargaBilleteraPage(page));
