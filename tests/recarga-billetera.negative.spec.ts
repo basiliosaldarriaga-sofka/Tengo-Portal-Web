@@ -14,16 +14,22 @@ test.describe('Recarga de billetera con perfil agente', () => {
   }
 
   for (const caso of casos) {
-    test(`Bloquea la recarga con celular sin billetera y saldo insuficiente (fila ${caso.fila})`, async ({ iniciarSesionAgente, recargaBilleteraPage }) => {
+    test(`Bloquea la recarga con celular sin billetera y saldo insuficiente (fila ${caso.fila})`, async ({ iniciarSesionAgente, recargaBilleteraPage, homePage }) => {
       if ('error' in caso) {
         throw new Error(`${rutaCsvRecarga}, fila ${caso.fila}: ${caso.error}`);
       }
 
       await iniciarSesionAgente();
-      await recargaBilleteraPage.ingresarDatosDestinatario(caso.datos);
-      await recargaBilleteraPage.expectCelularSinBilletera();
-      await recargaBilleteraPage.solicitarValidacionMonto(caso.datos.monto);
-      await recargaBilleteraPage.expectRecargaRechazadaPorSaldo();
+      try {
+        await recargaBilleteraPage.ingresarDatosDestinatario(caso.datos);
+        await recargaBilleteraPage.expectCelularSinBilletera();
+        await recargaBilleteraPage.solicitarValidacionMonto(caso.datos.monto);
+        await recargaBilleteraPage.expectRecargaRechazadaPorSaldo();
+      } finally {
+        await test.step('Cerrar la sesión del agente', async () => {
+          await homePage.cerrarSesion();
+        });
+      }
     });
   }
 });

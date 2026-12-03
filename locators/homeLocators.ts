@@ -6,7 +6,7 @@ export const homeLocators = (page: Page) => ({
   btnAgente: page.getByRole('button', { name: 'Agent', exact: true }),
   btnAgregar: page.getByRole('button', { name: 'Add', exact: true }),
   btnNotificaciones: page.getByRole('button', { name: 'Notifications', exact: true }),
-  btnCerrarSesion: page.getByRole('button', { name: 'Sign out', exact: true }),
+  btnCerrarSesion: page.getByRole('button', { name: /^(?:Sign out|Cerrar sesión)$/ }),
 
   // Menú principal
   btnPagos: page.getByRole('button', { name: 'Payments', exact: true }),
