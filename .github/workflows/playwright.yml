@@ -8,7 +8,15 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
     steps:
+    - name: Validate Playwright environment
+      run: |
+        if [ -z "$BASE_URL" ]; then
+          echo '::error::Configura BASE_URL en Settings > Secrets and variables > Actions > Variables.'
+          exit 1
+        fi
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:

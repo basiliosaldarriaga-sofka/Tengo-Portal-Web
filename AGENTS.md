@@ -1,75 +1,96 @@
 # AGENTS.md
 
-## Contexto
-Automatización E2E del portal web Tengo con Playwright + TypeScript.
-El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
+## Contexto del proyecto
+Framework de automatización E2E para el **portal web de TENGO** (fintech de Honduras), desarrollado en el contexto de Sofka Technologies con **Playwright Test + TypeScript + Page Object Model (POM)**.
+- **Alcance:** pruebas funcionales, regresión, smoke, escenarios positivos/negativos, reglas de negocio, flujos E2E y ejecuciones parametrizadas/por ciclos sobre el portal web.
+- **Independencia de stack:** este repositorio es exclusivo para web. No incorporar Java, Selenium, Serenity, Screenplay, Cucumber ni herramientas de automatización móvil (Appium/WebdriverIO).
 
-## Stack
-- Playwright Test, TypeScript (strict), Node.js
-- Módulos: `nodenext` (ver `tsconfig.json`)
-- Reportes: HTML en `playwright-report/`
+## Stack técnico
+- Playwright Test + TypeScript (`strict`, módulos `nodenext` según `tsconfig.json`) + Node.js/npm
+- Locators nativos de Playwright y web-first assertions
+- Reportes HTML nativos en `playwright-report/` (sin versionar artefactos de ejecución)
 - CI: GitHub Actions (`.github/workflows/playwright.yml`)
 
-## Estructura y responsabilidades
-- `locators/`  → Selectores por página. Sin acciones ni assertions.
-- `pages/`     → Page Objects: acciones de negocio y métodos `expect*`.
-- `components/`→ Partes reutilizables de UI (header, modales) compartidas entre páginas.
-- `flows/`     → Secuencias que combinan VARIAS páginas. No crear un flow
-                 si una sola página lo resuelve.
-- `fixtures/`  → Fixtures de Playwright que entregan Page Objects ya construidos.
-- `data/`      → Datos de prueba. Nunca credenciales reales.
-- `utils/`     → Helpers genéricos sin lógica de negocio.
-- `tests/`     → Specs `*.spec.ts`. Importan `test` y `expect` desde `fixtures/`.
+## Arquitectura por capas y responsabilidades
+- `locators/`   → Selectores por pantalla o componente. Sin acciones ni assertions. Nunca deben importarse desde `tests/` ni `flows/`.
+- `components/` → Componentes de UI reutilizables entre varias páginas (modales, encabezados, menús, formularios compartidos).
+- `pages/`      → Page Objects (`<Nombre>Page`): encapsulan acciones de negocio y métodos `expect*` de su pantalla.
+- `flows/`      → Procesos de negocio que coordinan **varias** páginas o componentes. No crear un flow si una sola página lo resuelve.
+- `fixtures/`   → Fixtures de Playwright que entregan Page Objects / Flows listos y gestionan el aislamiento de pruebas.
+- `data/`       → Datos de prueba, modelos tipados, lectores, validadores y generadores. Nunca credenciales reales ni lógica de UI acoplada a Excel.
+- `config/`     → (Cuando se incorpore) configuración de ambientes, rutas y parámetros no sensibles.
+- `resources/`  → Plantillas y archivos de datos de prueba autorizados.
+- `utils/`      → Helpers genéricos sin lógica de negocio ni conocimiento del DOM.
+- `tests/`      → Specs `*.spec.ts`. Importan `test` y `expect` desde `fixtures/` y validan comportamientos de negocio.
 
 ## Locators (`locators/`)
-- Archivo `<nombre>Locators.ts` que exporta la función `<nombre>Locators(page: Page)`
-  y el tipo `export type <Nombre>Locators = ReturnType<typeof <nombre>Locators>`.
-- Orden de preferencia: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId.
-- Prohibido XPath y CSS basado en estructura del DOM.
-- Propiedades en español, camelCase; botones con prefijo `btn` (ej. `btnIngresar`).
-- Elementos de un modal se acotan con `page.getByRole('dialog')`.
+- Archivo `<nombre>Locators.ts` que exporta `<nombre>Locators(page: Page)` y `export type <Nombre>Locators = ReturnType<typeof <nombre>Locators>`.
+- Orden de prioridad estricto:
+  1. `getByRole`
+  2. `getByLabel`
+  3. `getByPlaceholder`
+  4. `getByText`
+  5. `getByTestId`
+  6. CSS estable (solo casos especiales justificados)
+  7. XPath relativo (solo como último recurso aprobado cuando no exista alternativa mejor)
+- **Prohibido:** XPath absoluto, selectores dependientes de la estructura del DOM o posiciones inestables, fallbacks automáticos sin validación e **inventar locators o rutas**. Todo locator debe verificarse contra el portal o con herramientas autorizadas (Playwright Pick Locator / DevTools).
+- Propiedades en español, `camelCase`; botones con prefijo `btn` (ej. `btnIngresar`).
+- Elementos dentro de un modal deben acotarse con el contenedor del diálogo (ej. `page.getByRole('dialog')`) cuando el DOM del portal exponga ese rol.
 
-## Page Objects (`pages/`)
-- Una clase por página: `<Nombre>Page`, recibe `page: Page` en el constructor.
-- Locators en `private readonly ui: <Nombre>Locators`; los tests nunca acceden a `ui`.
-- Métodos = acciones de negocio (`login`), no clics sueltos.
-- Assertions de la página viven en métodos con prefijo `expect` (ej. `expectErrorLogin`).
-- `goto()` usa rutas relativas; el dominio viene de `baseURL`.
-- Todos los métodos declaran su tipo de retorno (`Promise<void>`, etc.).
+## Page Objects (`pages/`) y Components (`components/`)
+- Una clase por pantalla (`<Nombre>Page`) o componente (`<Nombre>Component`), recibiendo `page: Page` en el constructor.
+- Locators en `private readonly ui: <Nombre>Locators`; `tests/` y `flows/` nunca acceden a `ui`.
+- Métodos = acciones de negocio con nombre de dominio (ej. `login`), no clics sueltos.
+- **Modelo de aserciones (POM escalable):**
+  - Las assertions sobre elementos de la interfaz viven en métodos con prefijo `expect` dentro del Page Object o Component (ej. `expectErrorLogin()`).
+  - Si un test necesita validar un dato de negocio dinámico, el Page Object puede exponer un método de consulta tipado (ej. `obtenerEstado(): Promise<string>`) o un método `expect*` parametrizado.
+- `goto()` usa rutas relativas verificadas; el dominio viene de `baseURL`.
+- Todos los métodos declaran su tipo de retorno explícito (`Promise<void>`, `Promise<string>`, etc.).
 
-## Tests (`tests/`)
-- Nombre del archivo: `<feature>.<tipo>.spec.ts` (ej. `login.negative.spec.ts`).
-- Títulos de test en español, describiendo el comportamiento esperado.
-- Un test = un comportamiento. Tests independientes: no dependen del orden ni del estado de otros.
-- Casos con la misma lógica y distintos datos se parametrizan con un arreglo, no se copian.
-- En el test solo se permiten assertions a nivel de página (ej. `toHaveURL`);
-  las de elementos van en los métodos `expect*` del Page Object.
+## Tests (`tests/`) y Datos (`data/`)
+- Archivo: `<feature>.<tipo>.spec.ts` (ej. `login.negative.spec.ts`, `transferencia.smoke.spec.ts`).
+- Títulos en español describiendo el comportamiento esperado.
+- Un test = un comportamiento. Tests independientes entre sí (sin depender del orden o estado residual de otros salvo dependencia secuencial explícita y justificada).
+- Escenarios con la misma lógica y distintos registros se parametrizan sobre arreglos o fuentes tipadas; no duplicar bloques de test.
+- En `tests/` solo se permiten assertions a nivel de página (`toHaveURL`, `toHaveTitle`), invocaciones a métodos `expect*` de Pages/Components/Flows, o assertions sobre datos de dominio devueltos por ellos.
+- Para datos financieros: prevenir duplicación de transacciones, interferencia en paralelo y exposición de información sensible. No ejecutar ciclos repetitivos sin verificar precondiciones y autorización del ambiente.
 
-## Convenciones generales
-- Idioma: nombres de variables, métodos y propiedades en español (excepto `goto`
-  y términos técnicos estándar). Textos de UI se dejan tal cual están en la app.
-- Prohibido `waitForTimeout` y `page.waitForSelector`; usar auto-waiting y web-first assertions.
-- No usar `any`. No dejar `test.only` ni `console.log` en commits.
-- El idioma de la app se fija con `locale: 'en-US'` en `playwright.config.ts`.
-  Los locators usan los textos en inglés tal como los expone la app
-  (verificar con el snapshot de accesibilidad del reporte, no con capturas
-  del navegador manual, que puede estar en otro idioma).
+- Antes de escribir un caso negativo, identificar el resultado esperado real en el portal. Agrupar solo casos con el mismo comportamiento esperado.
+- Si un elemento puede estar deshabilitado, verificar su estado con toBeEnabled() antes de hacer clic o con toBeDisabled() si el caso valida que no se puede usar.
 
-## Comandos
-- `npm test` / `npx playwright test`          → correr todo
-- `npx playwright test --ui`                  → modo UI
-- `npx playwright test --grep @negative`      → por etiqueta
-- `npx playwright show-report`                → abrir reporte
-- `npm run typecheck`                         → `tsc --noEmit`
+## Convenciones de código
+- Idioma: nombres de variables, métodos, tipos y propiedades en español (salvo `goto` y términos técnicos estándar). Textos visibles de la UI se dejan tal cual aparecen en la app.
+- **Prohibido:** `waitForTimeout`, `page.waitForSelector`, `any`, `test.only` y `console.log` en código versionado. Usar auto-waiting y web-first assertions (`await expect(...).toBeVisible()`).
+- Preservar comentarios y documentación existente no relacionada con el cambio.
 
-## Reglas para el agente
-- No modificar `playwright.config.ts`, `tsconfig.json` ni el workflow de CI sin avisar.
-- No commitear credenciales, `.env` ni reportes generados.
-- Antes de crear un Page Object o locator, revisar si ya existe.
-- Antes de dar una tarea por terminada: ejecutar `npm run typecheck` y los tests afectados.
-- Si un test falla, no lo "arregles" subiendo timeouts; diagnostica la causa.
-- Antes de escribir un caso negativo, identificar el resultado esperado real
-  en la app (modal, mensaje de campo, botón deshabilitado). Casos con
-  resultados distintos van en tests distintos, nunca en el mismo arreglo.
-- No hacer `click()` sobre elementos que pueden estar deshabilitados: verificar
-  primero el estado con `toBeDisabled()` / `toBeEnabled()`.
+- El idioma predeterminado es `en-US`. Un spec puede fijar otro idioma cuando sus locators se hayan verificado en ese idioma. Usa el snapshot de accesibilidad de la ejecuci?n para comprobar los nombres.
+
+## Seguridad obligatoria (proyecto financiero)
+1. Prohibido usar datos reales de clientes en ejemplos, pruebas, logs o prompts.
+2. Prohibido escribir o registrar credenciales, contraseñas reales, tokens o secretos en código, logs, reportes o archivos de instrucciones.
+3. No acceder ni subir archivos corporativos a servicios externos sin autorización expresa.
+4. No ejecutar transacciones reales ni pruebas repetitivas en ambientes sin autorización explícita.
+5. No modificar configuraciones de seguridad, controles de auditoría ni `playwright.config.ts`, `tsconfig.json` o `.github/workflows/playwright.yml` sin aprobación.
+6. No instalar nuevas dependencias externas sin aprobación previa.
+7. Prohibido usar IA para crear aserciones falsas, relajar checks o esconder defectos.
+8. No publicar cambios automáticamente en repositorios remotos (`git push`) ni ejecutar comandos destructivos sin revisión.
+
+## Comandos del proyecto
+> En Windows PowerShell, si `npm.ps1` está restringido por ExecutionPolicy, usar `npm.cmd` / `npx.cmd`.
+- `npm run typecheck` (`tsc --noEmit`) → verificación estricta de tipos
+- `npm test` / `npx playwright test` → ejecutar suite completa
+- `npx playwright test <ruta>` → ejecutar spec específico
+- `npx playwright test --grep @tag` → filtrar por etiqueta
+- `npx playwright test --ui` → modo interactivo
+- `npx playwright show-report` → abrir reporte HTML
+
+## Protocolo de trabajo del asistente
+Ante cada solicitud de implementación o cambio:
+1. Inspeccionar el estado real del repositorio (archivos, dependencias y configuración existente).
+2. Revisar `locators/`, `pages/`, `components/`, `flows/` y `fixtures/` para reutilizar antes de crear.
+3. Explicar brevemente la solución propuesta e indicar los archivos a crear o modificar.
+4. Esperar aprobación del usuario antes de cambios estructurales, nuevas dependencias o modificaciones de configuración.
+5. Implementar respetando estrictamente la arquitectura de capas sin reestructurar el repositorio innecesariamente.
+6. Antes de dar la tarea por terminada, ejecutar `npm run typecheck` (o `npm.cmd run typecheck`) y los tests autorizados afectados.
+7. Reportar exclusivamente resultados reales observados y señalar con claridad todo lo que no pudo verificarse (por ejemplo, falta de `node_modules`, credenciales o acceso al ambiente).
+8. Si un test falla, diagnosticar la causa raíz (trace, selector, timing real o bug); nunca "arreglar" subiendo timeouts arbitrariamente.
