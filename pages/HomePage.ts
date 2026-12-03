@@ -8,6 +8,10 @@ export class HomePage {
     this.ui = homeLocators(page);
   }
 
+  async goto(): Promise<void> {
+    await this.page.goto('/home');
+  }
+
   async expectCargada(timeout?: number): Promise<void> {
     await expect(this.page).toHaveURL(/\/home$/, { timeout });
     await expect(this.ui.btnCerrarSesion).toBeVisible();
@@ -17,5 +21,6 @@ export class HomePage {
   async cerrarSesion(): Promise<void> {
     await expect(this.ui.btnCerrarSesion).toBeEnabled();
     await this.ui.btnCerrarSesion.click();
+    await expect(this.page).toHaveURL(/\/login$/);
   }
 }

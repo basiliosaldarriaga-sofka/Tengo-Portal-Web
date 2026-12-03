@@ -5,6 +5,8 @@
 !.env.example
 
 /resources/recarga-billetera.csv
+/resources/recarga-billetera.positiva.csv
+/resources/recarga-billetera.positiva.local.csv
 
 # Playwright
 node_modules/

@@ -1,5 +1,7 @@
 // tests/login-agente.positive.spec.ts
-import { test } from '../fixtures/pages';
+import { testAgente as test } from '../fixtures/pages';
+
+test.use({ trace: 'off' });
 
 test.describe('Login PERFIL AGENTE', () => {
   test('El agente inicia sesión y llega a inicio', async ({ iniciarSesionAgente }) => {
