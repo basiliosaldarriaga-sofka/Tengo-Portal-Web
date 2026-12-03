@@ -38,7 +38,7 @@ export class LoginPage {
     let requiereCodigo = false;
 
     await expect.poll(async () => {
-      requiereCodigo = await this.ui.otpTitulo.isVisible();
+      requiereCodigo = await this.ui.formularioOtp.isVisible();
       return requiereCodigo || esRutaInicio(new URL(this.page.url()));
     }, {
       message: 'El login debe mostrar el diálogo de verificación o redirigir a /home',

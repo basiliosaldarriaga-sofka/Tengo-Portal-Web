@@ -14,6 +14,7 @@ export class RecargaBilleteraPage {
     await this.ui.btnRecargarBilletera.click();
     await this.ui.dni.fill(dni);
     await this.ui.celular.fill(celular);
+    await this.ui.monto.click();
   }
 
   async expectCelularSinBilletera(): Promise<void> {
