@@ -50,6 +50,10 @@ El proyecto está en etapa inicial: hoy cubre el login (casos negativos).
   y términos técnicos estándar). Textos de UI se dejan tal cual están en la app.
 - Prohibido `waitForTimeout` y `page.waitForSelector`; usar auto-waiting y web-first assertions.
 - No usar `any`. No dejar `test.only` ni `console.log` en commits.
+- El idioma de la app se fija con `locale: 'en-US'` en `playwright.config.ts`.
+  Los locators usan los textos en inglés tal como los expone la app
+  (verificar con el snapshot de accesibilidad del reporte, no con capturas
+  del navegador manual, que puede estar en otro idioma).
 
 ## Comandos
 - `npm test` / `npx playwright test`          → correr todo
