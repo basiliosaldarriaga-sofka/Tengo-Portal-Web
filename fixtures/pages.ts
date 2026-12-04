@@ -3,15 +3,17 @@ import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';
 import { obtenerCredencialesAgente } from '../data/credentials';
+import { BancosPage } from '../pages/BancosPage';
 
 const tiempoParaOtpManual = 120_000;
 
-type Pages = {
+interface Pages {
   loginPage: LoginPage;
   homePage: HomePage;
   recargaBilleteraPage: RecargaBilleteraPage;
-  iniciarSesionAgente: () => Promise<void>;
-};
+  bancosPage: BancosPage;
+  iniciarSesionAgente(): Promise<void>;
+}
 
 export const test = base.extend<Pages>({
   loginPage: async ({ page }, use) => {
@@ -23,6 +25,12 @@ export const test = base.extend<Pages>({
   recargaBilleteraPage: async ({ page }, use) => {
     await use(new RecargaBilleteraPage(page));
   },
+
+  bancosPage: async ({ page }, use) => {
+    await use(new BancosPage(page));
+  },
+
+
   iniciarSesionAgente: async ({ loginPage, headless }, use, infoPrueba) => {
     await use(async () => {
       const credenciales = obtenerCredencialesAgente();

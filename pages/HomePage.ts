@@ -1,5 +1,6 @@
 import { Page, expect } from '@playwright/test';
 import { homeLocators, HomeLocators } from '../locators/homeLocators';
+import { aCentavos } from '../utils/moneda';
 
 export class HomePage {
   private readonly ui: HomeLocators;
@@ -17,5 +18,20 @@ export class HomePage {
   async cerrarSesion(): Promise<void> {
     await expect(this.ui.btnCerrarSesion).toBeEnabled();
     await this.ui.btnCerrarSesion.click();
+  }
+
+  async goto(): Promise<void> {
+  await this.page.goto('/home');
+}
+  async abrirBancos(): Promise<void> {
+    await this.ui.btnBancos.click();
+  }
+
+  async obtenerSaldo(): Promise<number> {
+    return aCentavos(await this.ui.saldo.innerText());
+  }
+
+  async expectSaldo(centavos: number): Promise<void> {
+    await expect.poll(() => this.obtenerSaldo(), { timeout: 15_000 }).toBe(centavos);
   }
 }

@@ -8,6 +8,14 @@ export const invalidUser: CredencialesUsuario = {
   contrasena: 'qwer1234',
 };
 
+export function requerida(nombre: string): string {
+  const valor = process.env[nombre];
+  if (!valor) {
+    throw new Error(`Falta la variable de entorno ${nombre}. Revisa tu archivo .env`);
+  }
+  return valor;
+}
+
 export function obtenerCredencialesAgente(): CredencialesUsuario | null {
   const usuario = process.env.TENGO_AGENTE_USER?.trim();
   const contrasena = process.env.TENGO_AGENTE_PASSWORD?.trim();
@@ -32,3 +40,4 @@ export function credencialesValidas(): CredencialesUsuario {
   }
   return credenciales;
 }
+
