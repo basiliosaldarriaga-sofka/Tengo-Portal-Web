@@ -1,4 +1,4 @@
-import { test } from '../fixtures/pages';
+import { testAgente as test } from '../fixtures/pages';
 import { leerCasosRecargaBilletera, rutaCsvRecarga } from '../data/recargaBilletera';
 
 test.use({ locale: 'es-HN', trace: 'off' });
@@ -14,7 +14,7 @@ test.describe('Recarga de billetera con perfil agente', () => {
   }
 
   for (const caso of casos) {
-    test(`Bloquea la recarga con celular sin billetera y saldo insuficiente (fila ${caso.fila})`, async ({ iniciarSesionAgente, recargaBilleteraPage, homePage }) => {
+    test(`Bloquea la recarga con celular sin billetera y saldo insuficiente (fila ${caso.fila})`, async ({ iniciarSesionAgente, recargaBilleteraPage, cerrarSesionAgente }) => {
       if ('error' in caso) {
         throw new Error(`${rutaCsvRecarga}, fila ${caso.fila}: ${caso.error}`);
       }
@@ -26,9 +26,7 @@ test.describe('Recarga de billetera con perfil agente', () => {
         await recargaBilleteraPage.solicitarValidacionMonto(caso.datos.monto);
         await recargaBilleteraPage.expectRecargaRechazadaPorSaldo();
       } finally {
-        await test.step('Cerrar la sesión del agente', async () => {
-          await homePage.cerrarSesion();
-        });
+        await cerrarSesionAgente();
       }
     });
   }
