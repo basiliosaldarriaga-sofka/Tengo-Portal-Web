@@ -23,9 +23,13 @@
     { "id": "recarga-resumen", "title": "Resumen de recarga", "subtitle": "Validación del destinatario y monto", "icon": "wallet", "x": 1500, "y": 274,
       "code": "WEB-08|expectResumenRecarga", "steps": "resumen de la recarga" },
     { "id": "recarga-confirmada", "title": "Confirmación de recarga", "subtitle": "Validación del resultado de la operación", "icon": "receipt", "x": 1840, "y": 274,
-      "code": "confirmarRecarga", "steps": "confirma.*POST de recarga" }
+      "code": "confirmarRecarga|expectReciboRecarga", "steps": "confirma.*POST de recarga|validar recibo de recarga" },
+    { "id": "envio-resumen", "title": "Resumen de envío", "subtitle": "Validación del remitente, celular y monto", "icon": "wallet", "x": 1500, "y": 440,
+      "code": "WEB-09|expectResumenEnvio", "steps": "preparar el envío|resumen del envío" },
+    { "id": "envio-recibo", "title": "Comprobante de envío", "subtitle": "Número de recibo e ID de transacción", "icon": "receipt", "x": 1840, "y": 440,
+      "code": "confirmarEnvioYObservarRecibo", "steps": "confirmar envío y verificar el recibo" }
   ],
-  "stepOrder": ["recarga-confirmada", "recarga-resumen", "recarga-rechazada", "campos", "error", "home", "otp", "login"],
+  "stepOrder": ["envio-recibo", "envio-resumen", "recarga-confirmada", "recarga-resumen", "recarga-rechazada", "campos", "error", "home", "otp", "login"],
   "edges": [
     { "from": "login", "to": "campos", "label": "Campos incompletos", "dashed": true },
     { "from": "login", "to": "error", "label": "Credenciales inválidas" },
@@ -34,6 +38,8 @@
     { "from": "login", "to": "home", "label": "Sesión sin OTP" },
     { "from": "home", "to": "recarga-rechazada", "label": "Datos inválidos", "dashed": true },
     { "from": "home", "to": "recarga-resumen", "label": "Datos válidos" },
-    { "from": "recarga-resumen", "to": "recarga-confirmada", "label": "Confirmar" }
+    { "from": "recarga-resumen", "to": "recarga-confirmada", "label": "Confirmar" },
+    { "from": "home", "to": "envio-resumen", "label": "Envía" },
+    { "from": "envio-resumen", "to": "envio-recibo", "label": "Confirmar" }
   ]
 }
