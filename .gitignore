@@ -1,4 +1,13 @@
 
+# Entorno local
+.env
+.env.*
+!.env.example
+
+/resources/recarga-billetera.csv
+/resources/recarga-billetera.positiva.csv
+/resources/recarga-billetera.positiva.local.csv
+
 # Playwright
 node_modules/
 /test-results/
@@ -6,8 +15,6 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-.env 
-.auth/ 
-.auth/ 
+/.auth/
 /allure-results/
 /junit/

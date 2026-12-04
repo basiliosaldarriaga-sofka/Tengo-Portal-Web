@@ -1,6 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
 import { homeLocators, HomeLocators } from '../locators/homeLocators';
-import { capturarEvidencia } from '../utils/evidencia';
 
 export class HomePage {
   private readonly ui: HomeLocators;
@@ -9,13 +8,21 @@ export class HomePage {
     this.ui = homeLocators(page);
   }
 
+  async goto(): Promise<void> {
+    await this.page.goto('/home');
+  }
+
   async expectCargada(timeout?: number): Promise<void> {
-    // El OTP se ingresa a mano antes de llegar al home: este paso incluye esa espera.
-    await test.step('Validar Home cargado (después de verificación OTP)', async () => {
+    await test.step('Validar Home cargado', async () => {
       await expect(this.page).toHaveURL(/\/home$/, { timeout });
       await expect(this.ui.btnCerrarSesion).toBeVisible();
       await expect(this.ui.btnPagos).toBeVisible();
-      await capturarEvidencia(this.page, 'Evidencia — Home del portal');
     });
+  }
+
+  async cerrarSesion(): Promise<void> {
+    await expect(this.ui.btnCerrarSesion).toBeEnabled();
+    await this.ui.btnCerrarSesion.click();
+    await expect(this.page).toHaveURL(/\/login$/);
   }
 }
