@@ -11,7 +11,7 @@ export const homeLocators = (page: Page) => ({
   // Menú principal
   btnPagos: page.getByRole('button', { name: 'Payments', exact: true }),
   btnRemesas: page.getByRole('button', { name: 'Remittances', exact: true }),
-  btnEnvia: page.getByRole('button', { name: 'Send', exact: true }),
+  btnEnvia: page.getByRole('button', { name: /^(?:Send|Envía)$/ }),
   btnRecargarBilletera: page.getByRole('button', { name: 'Top up wallet', exact: true }),
   btnBoletos: page.getByRole('button', { name: 'Tickets', exact: true }),
   btnRetiro: page.getByRole('button', { name: 'Withdrawal', exact: true }),

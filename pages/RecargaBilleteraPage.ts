@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import { formatearMontoRecarga, type DatosRecargaBilletera, type DatosRecargaPositiva } from '../data/recargaBilletera';
+import { fechaActualHonduras, leerReciboRecarga } from '../data/recibos';
 import { recargaBilleteraLocators, type RecargaBilleteraLocators } from '../locators/recargaBilleteraLocators';
+import { prepararCapturaImpresion } from '../utils/capturaImpresion';
 
 type ResultadoRecarga = {
   codigoHttp: number;
@@ -15,10 +17,6 @@ function leerCampo(valor: unknown, formato: RegExp): string | null {
   return typeof valor === 'string' && formato.test(valor) ? valor : null;
 }
 
-function omitirDialogoImpresion(): void {
-  window.print = () => {};
-}
-
 function formatearCelular(celular: string): string {
   const digitos = celular.replace(/\D/g, '').slice(-8);
   return `504 ${digitos.slice(0, 4)}-${digitos.slice(4)}`;
@@ -26,6 +24,7 @@ function formatearCelular(celular: string): string {
 
 export class RecargaBilleteraPage {
   private readonly ui: RecargaBilleteraLocators;
+  private obtenerTextoRecibo?: () => Promise<string>;
 
   constructor(private readonly page: Page) {
     this.ui = recargaBilleteraLocators(page);
@@ -69,8 +68,7 @@ export class RecargaBilleteraPage {
 
   async confirmarRecarga(): Promise<ResultadoRecarga> {
     const origenPortal = new URL(this.page.url()).origin;
-    await this.page.addInitScript(omitirDialogoImpresion);
-    await this.page.evaluate(omitirDialogoImpresion);
+    this.obtenerTextoRecibo = await prepararCapturaImpresion(this.page, 'Recarga de billetera');
 
     await expect(this.ui.btnConfirmar).toBeEnabled();
     const [respuesta] = await Promise.all([
@@ -92,5 +90,18 @@ export class RecargaBilleteraPage {
       moneda: leerCampo(datos?.currency, /^[A-Z]{3}$/),
       tieneReferencia: typeof datos?.transactionReference === 'string' && datos.transactionReference.trim().length > 0,
     };
+  }
+
+  async expectReciboRecarga(datos: DatosRecargaPositiva): Promise<void> {
+    if (!this.obtenerTextoRecibo) throw new Error('Primero confirma la recarga para capturar el recibo.');
+
+    const recibo = leerReciboRecarga(await this.obtenerTextoRecibo());
+    expect(recibo.numeroRecibo, 'Número de recibo de recarga').toMatch(/^\d+$/);
+    expect(recibo.fecha, 'Fecha del recibo en Honduras').toBe(fechaActualHonduras());
+    expect(recibo.agentePago, 'Agente de pago').toBe('Agente TENGO');
+    expect(recibo.cliente, 'Titular del recibo').toBe(datos.titular.replace(/\s+/g, ' '));
+    expect(recibo.identidad, 'DNI del titular').toBe(datos.dni.replace(/\D/g, ''));
+    expect(recibo.celular, 'Celular del titular').toBe(formatearCelular(datos.celular).replace(/\D/g, ''));
+    expect(recibo.monto, 'Monto de pago del recibo').toBe(formatearMontoRecarga(datos.monto));
   }
 }

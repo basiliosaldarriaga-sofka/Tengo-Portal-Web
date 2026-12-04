@@ -7,6 +7,7 @@ const ejecucion = spawnSync(process.execPath, [
   'tests/login-agente.positive.spec.ts',
   'tests/recarga-billetera.negative.spec.ts',
   'tests/recarga-billetera.positive.spec.ts',
+  'tests/transferencia-envio.positive.spec.ts',
   '--headed', '--workers=1', '--retries=0', '--max-failures=1',
   '--add-reporter=./utils/reporteQa.ts', '--trace=off',
 ], {
