@@ -26,7 +26,14 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  // allure-results alimenta el VOLT QA Dashboard; el reporte HTML de Playwright se mantiene para uso local.
+  reporter: [
+    ['html', { open: 'never' }],
+    // detail: false = sin pasos automáticos de Playwright (p. ej. Fill "<contraseña>"): el reporte se comparte.
+    ['allure-playwright', { resultsDir: 'allure-results', detail: false }],
+    // JUnit: lo publica Azure DevOps en la pestaña Tests de cada ejecución (pipeline del VOLT QA Dashboard).
+    ['junit', { outputFile: 'junit/resultados.xml' }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
@@ -39,6 +46,8 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    /* Evidencia para el reporte Allure solo cuando falla, para no inflar el dashboard */
+    screenshot: 'only-on-failure',
   },
 
   /* Configure projects for major browsers */

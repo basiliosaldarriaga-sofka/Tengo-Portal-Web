@@ -1,8 +1,12 @@
 import { test } from '../fixtures/pages';
 import { obtenerCredencialesPortal } from '../data/credentials';
+import { etiquetarCaso } from '../utils/reporte';
+
+test.use({ trace: 'off', screenshot: 'off' });
 
 test.describe('Login - flujo exitoso', () => {
-  test('Login con credenciales válidas redirige al home', { tag: '@otp' }, async ({ loginPage, homePage }) => {
+  test('[WEB-01] Login con credenciales válidas redirige al home', { tag: ['@smoke', '@otp'] }, async ({ loginPage, homePage }) => {
+    await etiquetarCaso({ funcionalidad: 'Autenticación', historia: 'AB#PENDIENTE - Login exitoso con OTP', severidad: 'blocker' });
     test.setTimeout(180_000);
     const credenciales = obtenerCredencialesPortal();
     test.skip(!credenciales, 'Requiere definir PORTAL_USER y PORTAL_PASSWORD.');

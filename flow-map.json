@@ -1,0 +1,39 @@
+{
+  "$comentario": "Mapa de Flujos del Portal Web. code = regex sobre título + código del test; steps = regex sobre el nombre de cada paso (test.step). Formato: docs/CONTRATO_RESULTADOS.md del VOLT QA Dashboard.",
+  "defaultNode": "login",
+  "exclude": "explorar",
+  "nodes": [
+    { "id": "login", "title": "Login Portal", "subtitle": "Usuario y contraseña", "icon": "idcard", "x": 140, "y": 168,
+      "code": "loginPage\\.(goto|login|diligenciarCredenciales)|iniciarSesionAgente",
+      "steps": "pantalla de login|credenciales en el login|iniciar sesión" },
+    { "id": "campos", "title": "Campos obligatorios", "subtitle": "Ingresar deshabilitado", "icon": "receipt", "x": 480, "y": 62,
+      "code": "expectBotonIngresarDeshabilitado",
+      "steps": "deshabilitado|campos incompletos" },
+    { "id": "error", "title": "Error de credenciales", "subtitle": "Modal de rechazo", "icon": "bell", "x": 480, "y": 274,
+      "code": "expectErrorLogin|cerrarErrorLogin",
+      "steps": "modal de error|credenciales incorrect" },
+    { "id": "otp", "title": "Verificación OTP", "subtitle": "Código ingresado a mano", "icon": "lock", "x": 820, "y": 168,
+      "code": "@otp",
+      "steps": "otp" },
+    { "id": "home", "title": "Home Portal", "subtitle": "Pagos, remesas y accesos", "icon": "wallet", "x": 1160, "y": 168,
+      "code": "homePage\\.",
+      "steps": "home" },
+    { "id": "recarga-rechazada", "title": "Recarga rechazada", "subtitle": "Celular sin billetera o saldo insuficiente", "icon": "bell", "x": 1500, "y": 62,
+      "code": "WEB-07|expectCelularSinBilletera|expectRecargaRechazadaPorSaldo", "steps": "rechazo de recarga" },
+    { "id": "recarga-resumen", "title": "Resumen de recarga", "subtitle": "Validación del destinatario y monto", "icon": "wallet", "x": 1500, "y": 274,
+      "code": "WEB-08|expectResumenRecarga", "steps": "resumen de la recarga" },
+    { "id": "recarga-confirmada", "title": "Confirmación de recarga", "subtitle": "Validación del resultado de la operación", "icon": "receipt", "x": 1840, "y": 274,
+      "code": "confirmarRecarga", "steps": "confirma.*POST de recarga" }
+  ],
+  "stepOrder": ["recarga-confirmada", "recarga-resumen", "recarga-rechazada", "campos", "error", "home", "otp", "login"],
+  "edges": [
+    { "from": "login", "to": "campos", "label": "Campos incompletos", "dashed": true },
+    { "from": "login", "to": "error", "label": "Credenciales inválidas" },
+    { "from": "login", "to": "otp", "label": "Credenciales válidas" },
+    { "from": "otp", "to": "home", "label": "OTP correcto" },
+    { "from": "login", "to": "home", "label": "Sesión sin OTP" },
+    { "from": "home", "to": "recarga-rechazada", "label": "Datos inválidos", "dashed": true },
+    { "from": "home", "to": "recarga-resumen", "label": "Datos válidos" },
+    { "from": "recarga-resumen", "to": "recarga-confirmada", "label": "Confirmar" }
+  ]
+}

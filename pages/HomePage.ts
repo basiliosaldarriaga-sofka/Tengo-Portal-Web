@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test';
+import { Page, expect, test } from '@playwright/test';
 import { homeLocators, HomeLocators } from '../locators/homeLocators';
 
 export class HomePage {
@@ -13,9 +13,11 @@ export class HomePage {
   }
 
   async expectCargada(timeout?: number): Promise<void> {
-    await expect(this.page).toHaveURL(/\/home$/, { timeout });
-    await expect(this.ui.btnCerrarSesion).toBeVisible();
-    await expect(this.ui.btnPagos).toBeVisible();
+    await test.step('Validar Home cargado', async () => {
+      await expect(this.page).toHaveURL(/\/home$/, { timeout });
+      await expect(this.ui.btnCerrarSesion).toBeVisible();
+      await expect(this.ui.btnPagos).toBeVisible();
+    });
   }
 
   async cerrarSesion(): Promise<void> {

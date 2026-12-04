@@ -1,17 +1,19 @@
 // tests/login.negative.spec.ts
 import { test, expect } from '../fixtures/pages';
 import { invalidUser } from '../data/credentials';
+import { etiquetarCaso } from '../utils/reporte';
 
 test.use({ screenshot: 'only-on-failure' });
 
 const casosCamposVacios = [
-  { nombre: 'ambos campos vacíos', usuario: '', clave: '' },
-  { nombre: 'usuario vacío', usuario: '', clave: invalidUser.contrasena },
-  { nombre: 'clave vacía', usuario: invalidUser.usuario, clave: '' },
+  { id: 'WEB-05', nombre: 'ambos campos vacíos', usuario: '', clave: '' },
+  { id: 'WEB-03', nombre: 'usuario vacío', usuario: '', clave: invalidUser.contrasena },
+  { id: 'WEB-04', nombre: 'clave vacía', usuario: invalidUser.usuario, clave: '' },
 ];
 
 test.describe('Login - casos negativos', () => {
-  test('Login con usuario y clave incorrectos', async ({ loginPage, page }) => {
+  test('[WEB-02] Login con usuario y clave incorrectos', { tag: '@smoke' }, async ({ loginPage, page }) => {
+    await etiquetarCaso({ funcionalidad: 'Autenticación', historia: 'AB#PENDIENTE - Login con credenciales incorrectas', severidad: 'critical' });
     await loginPage.goto();
     await loginPage.login(invalidUser.usuario, invalidUser.contrasena);
 
@@ -22,7 +24,8 @@ test.describe('Login - casos negativos', () => {
   });
 
   for (const caso of casosCamposVacios) {
-    test(`Login con ${caso.nombre}`, async ({ loginPage, page }) => {
+    test(`[${caso.id}] Botón Ingresar deshabilitado con ${caso.nombre}`, async ({ loginPage, page }) => {
+      await etiquetarCaso({ funcionalidad: 'Autenticación', historia: 'AB#PENDIENTE - Campos obligatorios de login', severidad: 'normal' });
       await loginPage.goto();
       await loginPage.diligenciarCredenciales(caso.usuario, caso.clave);
 

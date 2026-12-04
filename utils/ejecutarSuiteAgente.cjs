@@ -8,7 +8,7 @@ const ejecucion = spawnSync(process.execPath, [
   'tests/recarga-billetera.negative.spec.ts',
   'tests/recarga-billetera.positive.spec.ts',
   '--headed', '--workers=1', '--retries=0', '--max-failures=1',
-  '--reporter=html,./utils/reporteQa.ts', '--trace=off',
+  '--add-reporter=./utils/reporteQa.ts', '--trace=off',
 ], {
   stdio: 'inherit',
   env: { ...process.env, TENGO_SUITE_AGENTE: '1', PLAYWRIGHT_HTML_OPEN: 'never' },

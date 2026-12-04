@@ -1,28 +1,32 @@
 import { testAgente as test, expect } from '../fixtures/pages';
 import { formatearMontoRecarga, leerCasosRecargaPositiva, rutaCsvRecargaPositiva } from '../data/recargaBilletera';
+import { etiquetarCaso } from '../utils/reporte';
 
-test.use({ locale: 'es-HN', trace: 'off' });
+test.use({ locale: 'es-HN', trace: 'off', screenshot: 'off' });
 
 test.describe('Recarga de billetera con perfil agente', () => {
   test.describe.configure({ mode: 'default', retries: 0 });
   const casos = leerCasosRecargaPositiva();
 
   if (casos.length === 0) {
-    test('Envía la solicitud de recarga desde el resumen', () => {
+    test('[WEB-08] Envía la solicitud de recarga desde el resumen', { tag: '@agente' }, () => {
       test.skip(true, `Agrega datos sintéticos autorizados de QA a ${rutaCsvRecargaPositiva}.`);
     });
   }
 
   for (const caso of casos) {
-    test(`Envía la solicitud de recarga desde el resumen (fila ${caso.fila})`, async ({ iniciarSesionAgente, recargaBilleteraPage, cerrarSesionAgente }, infoPrueba) => {
+    test(`[WEB-08] Envía la solicitud de recarga desde el resumen (fila ${caso.fila})`, { tag: '@agente' }, async ({ iniciarSesionAgente, recargaBilleteraPage, cerrarSesionAgente }, infoPrueba) => {
+      await etiquetarCaso({ funcionalidad: 'Recarga de billetera', historia: 'AB#PENDIENTE - Confirmación de recarga', severidad: 'critical' });
       if ('error' in caso) {
         throw new Error(`${rutaCsvRecargaPositiva}, fila ${caso.fila}: ${caso.error}`);
       }
 
       await iniciarSesionAgente();
-      await recargaBilleteraPage.ingresarDatosDestinatario(caso.datos);
-      await recargaBilleteraPage.solicitarValidacionMonto(caso.datos.monto);
-      await recargaBilleteraPage.expectResumenRecarga(caso.datos);
+      await test.step('Validar resumen de la recarga', async () => {
+        await recargaBilleteraPage.ingresarDatosDestinatario(caso.datos);
+        await recargaBilleteraPage.solicitarValidacionMonto(caso.datos.monto);
+        await recargaBilleteraPage.expectResumenRecarga(caso.datos);
+      });
       await test.step('Pulsa Confirmar y verifica el resultado del POST de recarga', async () => {
         const esperado = {
           codigoHttp: 201,
