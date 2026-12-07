@@ -7,6 +7,11 @@
 /resources/recarga-billetera.csv
 /resources/recarga-billetera.positiva.csv
 /resources/recarga-billetera.positiva.local.csv
+/resources/envio-dinero.positivo.csv
+/resources/envio-dinero.sin-billetera.csv
+/resources/envio-dinero.positivo.local.csv
+/resources/envio-dinero.positivo.pre-cupon.csv
+/resources/envio-dinero.positivo.example.local.csv
 
 # Playwright
 node_modules/

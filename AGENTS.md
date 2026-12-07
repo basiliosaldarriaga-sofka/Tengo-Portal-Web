@@ -80,7 +80,7 @@ Framework de automatización E2E para el **portal web de TENGO** (fintech de Hon
 - Identifica los escenarios con `[WEB-NN]` y usa `etiquetarCaso` para registrar funcionalidad, severidad e historia `AB#<ID> - <título>` o `AB#PENDIENTE - <título>`.
 - Mantén `flow-map.json` alineado con los nombres de `test.step`. Usa títulos sin datos de entrada. Las capturas de evidencia empiezan con `Evidencia` y deben ocultar los campos sensibles.
 - Conserva `detail: false` en Allure. En escenarios de Agente se desactivan las capturas automáticas y las trazas para proteger el OTP y los datos de recarga.
-- `npm run qa:report:agente` registra los tres specs de Agente con una sesión compartida y un solo worker, sin reintentos. `npm run test:regression` ejecuta el resto de la regresión.
+- `npm run qa:report:agente` registra los specs de Agente con una sesión compartida y un solo worker, sin reintentos. `npm run test:regression` ejecuta el resto de la regresión.
 
 ## Comandos del proyecto
 > En Windows PowerShell, si `npm.ps1` está restringido por ExecutionPolicy, usar `npm.cmd` / `npx.cmd`.

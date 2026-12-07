@@ -44,6 +44,9 @@ test.describe('Recarga de billetera con perfil agente', () => {
 
         expect(obtenido, 'El resultado del POST debe coincidir con la recarga esperada').toEqual(esperado);
       });
+      await test.step('Validar recibo de recarga', async () => {
+        await recargaBilleteraPage.expectReciboRecarga(caso.datos);
+      });
       await cerrarSesionAgente();
     });
   }
