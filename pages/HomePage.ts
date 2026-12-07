@@ -27,6 +27,10 @@ export class HomePage {
     await this.ui.btnBancos.click();
   }
 
+  async abrirBoletos(): Promise<void> {
+    await this.ui.btnBoletos.click();
+  }
+
   async obtenerSaldo(): Promise<number> {
     return aCentavos(await this.ui.saldo.innerText());
   }

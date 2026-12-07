@@ -23,6 +23,17 @@ export class BancosPage {
     await this.ui.btnContinuar.click();
   }
 
+    async ingresarTarjeta(tipoPago: string, numeroTarjeta: string): Promise<void> {
+    await this.ui.selTipoPago.selectOption({ label: tipoPago });
+    await this.ui.txtNumeroTarjeta.fill(numeroTarjeta);
+    await this.ui.txtNumeroTarjeta.blur();
+  }
+
+  async expectErrorFormatoTarjeta(): Promise<void> {
+    await expect(this.ui.msgErrorFormato).toBeVisible();
+    await expect(this.ui.txtNumeroTarjeta).toBeVisible();
+  }
+
   async expectResumen(numeroTarjeta: string): Promise<void> {
     await expect(this.ui.txtResumen(numeroTarjeta)).toBeVisible();
     await expect(this.ui.btnConfirmarPago).toBeVisible();
@@ -30,5 +41,14 @@ export class BancosPage {
 
   async confirmarPago(): Promise<void> {
     await this.ui.btnConfirmarPago.click();
+  }
+
+    async expectErrorPago(): Promise<void> {
+    await expect(this.ui.msgErrorPago).toBeVisible();
+  }
+
+  async expectPermaneceEnResumen(): Promise<void> {
+    await expect(this.ui.btnConfirmarPago).toBeVisible();
+    await expect(this.page).toHaveURL(/\/financial-institutions$/);
   }
 }

@@ -4,6 +4,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';
 import { obtenerCredencialesAgente } from '../data/credentials';
 import { BancosPage } from '../pages/BancosPage';
+import { BoletosPage } from '../pages/BoletosPage';
 
 const tiempoParaOtpManual = 120_000;
 
@@ -12,6 +13,7 @@ interface Pages {
   homePage: HomePage;
   recargaBilleteraPage: RecargaBilleteraPage;
   bancosPage: BancosPage;
+  boletosPage: BoletosPage;
   iniciarSesionAgente(): Promise<void>;
 }
 
@@ -28,6 +30,10 @@ export const test = base.extend<Pages>({
 
   bancosPage: async ({ page }, use) => {
     await use(new BancosPage(page));
+  },
+
+  boletosPage: async ({ page }, use) => {
+    await use(new BoletosPage(page));
   },
 
 

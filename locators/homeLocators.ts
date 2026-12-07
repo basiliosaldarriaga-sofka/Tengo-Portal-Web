@@ -9,11 +9,11 @@ export const homeLocators = (page: Page) => ({
   btnCerrarSesion: page.getByRole('button', { name: /^(?:Sign out|Cerrar sesión)$/ }),
 
   // Menú principal
-  btnPagos: page.getByRole('button', { name: 'Payments', exact: true }),
+  btnPagos: page.getByRole('button', { name: /^(?:Payments|Pagos)$/ }),
   btnRemesas: page.getByRole('button', { name: 'Remittances', exact: true }),
   btnEnvia: page.getByRole('button', { name: 'Send', exact: true }),
   btnRecargarBilletera: page.getByRole('button', { name: 'Top up wallet', exact: true }),
-  btnBoletos: page.getByRole('button', { name: 'Tickets', exact: true }),
+  btnBoletos: page.getByRole('button', { name: /^(?:Tickets|Boletos)$/ }),
   btnRetiro: page.getByRole('button', { name: 'Withdrawal', exact: true }),
   btnBancos: page.getByRole('button', { name: 'Banks', exact: true }),
   btnCobraConTengo: page.getByRole('button', { name: 'Collect with TENGO', exact: true }),

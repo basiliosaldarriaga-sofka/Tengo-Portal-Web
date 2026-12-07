@@ -36,6 +36,8 @@ Framework de automatización E2E para el **portal web de TENGO** (fintech de Hon
 - **Prohibido:** XPath absoluto, selectores dependientes de la estructura del DOM o posiciones inestables, fallbacks automáticos sin validación e **inventar locators o rutas**. Todo locator debe verificarse contra el portal o con herramientas autorizadas (Playwright Pick Locator / DevTools).
 - Propiedades en español, `camelCase`; botones con prefijo `btn` (ej. `btnIngresar`).
 - Elementos dentro de un modal deben acotarse con el contenedor del diálogo (ej. `page.getByRole('dialog')`) cuando el DOM del portal exponga ese rol.
+- Mensajes y avisos temporales (toasts) con prefijo `msg` (ej. `msgErrorPago`);
+  se verifican con web-first assertions justo después de la acción que los provoca.
 
 ## Page Objects (`pages/`) y Components (`components/`)
 - Una clase por pantalla (`<Nombre>Page`) o componente (`<Nombre>Component`), recibiendo `page: Page` en el constructor.

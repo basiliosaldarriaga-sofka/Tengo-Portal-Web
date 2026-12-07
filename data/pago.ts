@@ -5,6 +5,8 @@ export const PAGO_TARJETA = {
   tipoPago: 'Tarjetas (HNL)',
 };
 
+export const TARJETA_INEXISTENTE = '1234432112344321';
+
 export function datosPagoTarjeta() {
   return {
     tarjeta: requerida('TARJETA_FICOHSA'),
