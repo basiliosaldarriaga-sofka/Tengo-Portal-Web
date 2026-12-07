@@ -32,7 +32,7 @@ export function leerReciboEnvio(texto: string): ReciboEnvio {
     identidad: campo(/(?:Identidad|DNI)\s*([\d\s-]+?)\s*Recibe/i).replace(/\D/g, ''),
     recibe: campo(/Recibe\s*(.*?)\s*Celular/i),
     celular: campo(/Celular\s*([+\d\s-]+?)\s*ID\s*Transacción/i).replace(/\D/g, ''),
-    idTransaccion: campo(/ID\s*Transacción\s*(\d+)\b/i),
+    idTransaccion: campo(/ID\s*Transacción\s*((?:TX-)?\d+)\b/i),
   };
 }
 

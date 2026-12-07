@@ -5,6 +5,10 @@ import { fechaActualHonduras, leerReciboEnvio, type ReciboEnvio } from '../data/
 import { envioDineroLocators, type EnvioDineroLocators } from '../locators/envioDineroLocators';
 import { prepararCapturaImpresion } from '../utils/capturaImpresion';
 
+function formatearCelular(celular: string): string {
+  return `504 ${celular.slice(0, 4)}-${celular.slice(4)}`;
+}
+
 export class EnvioDineroPage {
   private readonly ui: EnvioDineroLocators;
 
@@ -12,12 +16,16 @@ export class EnvioDineroPage {
     this.ui = envioDineroLocators(page);
   }
 
-  async prepararEnvio({ dni, nombre, celular, monto }: DatosEnvioDinero): Promise<void> {
+  async prepararEnvio({ dni, nombre, celular, monto }: DatosEnvioDinero, sinBilletera = false): Promise<void> {
     await expect(this.ui.tituloEnvio).toBeVisible();
     await this.ui.dni.fill(dni);
     await this.ui.dni.blur();
     await this.completarNombreRemitente(nombre);
     await this.ui.celular.fill(celular);
+    if (sinBilletera) {
+      await this.ui.celular.blur();
+      await expect(this.ui.avisoCuponCobro, 'El portal debe avisar que el destinatario cobrará con un cupón').toBeVisible();
+    }
     await this.ui.monto.fill(monto);
     await expect(this.ui.btnContinuar).toBeEnabled();
     await this.ui.btnContinuar.click();
@@ -41,7 +49,7 @@ export class EnvioDineroPage {
 
   async expectResumenEnvio({ dni, nombre, celular, monto }: DatosEnvioDinero): Promise<void> {
     const dniMostrado = new RegExp(`^${[...dni].join('[-\\s]*')}$`);
-    const celularMostrado = `504 ${celular.slice(0, 4)}-${celular.slice(4)}`;
+    const celularMostrado = formatearCelular(celular);
 
     await expect(this.ui.tituloResumen).toBeVisible();
     await expect(this.ui.datoResumen(nombre)).toBeVisible();
@@ -51,11 +59,18 @@ export class EnvioDineroPage {
   }
 
   async obtenerDestinatarioDelResumen(): Promise<string> {
-    await expect(this.ui.destinatarioResumen).toBeVisible();
+    await expect(this.ui.destinatarioResumen,
+      'El envío con billetera debe mostrar el nombre en Recibe. Si este destinatario no tiene billetera, usa CUPON_COBRO=SI.',
+    ).toBeVisible();
     const texto = await this.ui.destinatarioResumen.innerText();
     const nombre = texto.replace(/\s+/g, ' ').replace(/^Recibe\s*/, '').split(/\s+Celular\b/)[0].trim();
     expect(nombre, 'El resumen debe mostrar el nombre del destinatario').not.toBe('');
     return nombre;
+  }
+
+  async expectResumenSinNombreDestinatario(): Promise<void> {
+    await expect(this.ui.etiquetaRecibe).toHaveCount(0);
+    await expect(this.ui.destinatarioResumen).toHaveCount(0);
   }
 
   async confirmarEnvioYObservarRecibo(): Promise<ReciboEnvio> {
@@ -66,14 +81,15 @@ export class EnvioDineroPage {
     return leerReciboEnvio(await obtenerTextoRecibo());
   }
 
-  expectReciboEnvio(recibo: ReciboEnvio, datos: DatosEnvioDinero, destinatario: string): void {
+  expectReciboEnvio(recibo: ReciboEnvio, datos: DatosEnvioDinero, destinatario?: string): void {
+    const sinBilletera = destinatario === undefined;
     expect(recibo.numeroRecibo, 'Número de recibo').toMatch(/^R-\d+$/);
     expect(recibo.fecha, 'Fecha del recibo en Honduras').toBe(fechaActualHonduras());
-    expect(recibo.idTransaccion, 'ID de transacción').toMatch(/^\d+$/);
+    expect(recibo.idTransaccion, 'ID de transacción').toMatch(sinBilletera ? /^TX-\d+$/ : /^\d+$/);
     expect(recibo.agentePago, 'Agente de pago').toBe('Agente TENGO');
     expect(recibo.cliente, 'Cliente del recibo').toBe(datos.nombre.replace(/\s+/g, ' '));
     expect(recibo.identidad, 'Identidad del remitente').toBe(datos.dni);
-    expect(recibo.recibe, 'Destinatario del recibo').toBe(destinatario);
+    expect(recibo.recibe, 'Destinatario del recibo').toBe(destinatario ?? formatearCelular(datos.celular));
     expect(recibo.celular, 'Celular del destinatario').toBe(`504${datos.celular}`);
     expect(recibo.monto, 'Monto de pago del recibo').toBe(formatearMontoRecarga(datos.monto));
   }

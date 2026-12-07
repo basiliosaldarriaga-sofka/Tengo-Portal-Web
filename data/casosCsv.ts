@@ -8,19 +8,22 @@ export function leerCasosCsv<Datos>(
   rutaRelativa: string,
   columnas: readonly string[],
   validar: (campos: string[]) => ResultadoFila<Datos>,
+  columnaOpcional?: string,
 ): CasoCsv<Datos>[] {
   const ruta = resolve(__dirname, '..', rutaRelativa);
   if (!existsSync(ruta)) return [];
 
   const [encabezado, ...filas] = readFileSync(ruta, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
-  const encabezadoEsperado = columnas.join(',');
-  if (encabezado.trim() !== encabezadoEsperado) {
-    throw new Error(`${rutaRelativa}: el encabezado debe ser ${encabezadoEsperado}.`);
+  const encabezadoBase = columnas.join(',');
+  const encabezadoExtendido = columnaOpcional ? `${encabezadoBase},${columnaOpcional}` : encabezadoBase;
+  const encabezadoLeido = encabezado.trim();
+  if (encabezadoLeido !== encabezadoBase && encabezadoLeido !== encabezadoExtendido) {
+    throw new Error(`${rutaRelativa}: el encabezado debe ser ${encabezadoExtendido}.`);
   }
 
   // Cada registro ocupa una línea. Se admiten campos entrecomillados.
   const campoCsv = String.raw`\s*("(?:[^"]|"")*"|[^",]*)\s*`;
-  const formatoFila = new RegExp(`^${columnas.map(() => campoCsv).join(',')}$`);
+  const formatoFila = new RegExp(`^${encabezadoLeido.split(',').map(() => campoCsv).join(',')}$`);
   return filas.flatMap((linea, indice): CasoCsv<Datos>[] => {
     if (!linea.trim()) return [];
     const fila = indice + 2;
@@ -28,7 +31,7 @@ export function leerCasosCsv<Datos>(
       campo.trim().replace(/^"|"$/g, '').replace(/""/g, '"').trim(),
     );
     if (!campos || campos.some((campo) => !campo)) {
-      return [{ fila, error: `Completa las columnas ${encabezadoEsperado}, separadas por comas.` }];
+      return [{ fila, error: `Completa las columnas ${encabezadoLeido}, separadas por comas.` }];
     }
     return [{ fila, ...validar(campos) }];
   });
