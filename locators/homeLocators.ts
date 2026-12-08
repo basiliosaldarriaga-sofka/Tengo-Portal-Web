@@ -2,7 +2,7 @@ import { Page } from '@playwright/test';
 
 export const homeLocators = (page: Page) => ({
   // Encabezado
-  btnInicio: page.getByRole('button', { name: 'Go to home', exact: true }),
+  btnInicio: page.getByRole('button', { name: 'Ir al inicio', exact: true }),
   btnAgente: page.getByRole('button', { name: 'Agent', exact: true }),
   btnAgregar: page.getByRole('button', { name: 'Add', exact: true }),
   btnNotificaciones: page.getByRole('button', { name: 'Notifications', exact: true }),
@@ -23,7 +23,7 @@ export const homeLocators = (page: Page) => ({
   btnReportar: page.getByRole('button', { name: 'Report', exact: true }),
   btnTutoriales: page.getByRole('button', { name: 'Tutorials', exact: true }),
   lnkSoporte: page.getByRole('link', { name: 'Support', exact: true }),
-  btnAdministracion: page.getByRole('button', { name: 'Administration', exact: true }),
+  btnAdministracion: page.getByRole('button', { name: 'Administración', exact: true }),
   btnChatSoporte: page.getByRole('button', { name: 'Open support chat', exact: true }),
 });
 

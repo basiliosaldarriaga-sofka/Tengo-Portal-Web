@@ -31,6 +31,15 @@ export class HomePage {
     await this.ui.btnBoletos.click();
   }
 
+  async abrirAdministracion(): Promise<void> {
+    await this.ui.btnAdministracion.click();
+  }
+
+  async volverAlInicio(): Promise<void> {
+    await this.ui.btnInicio.click();
+    await this.page.waitForURL(/\/home$/);
+  }
+
   async obtenerSaldo(): Promise<number> {
     return aCentavos(await this.ui.saldo.innerText());
   }
