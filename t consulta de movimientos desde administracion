@@ -1,0 +1,196 @@
+[1mdiff --git a/fixtures/pages.ts b/fixtures/pages.ts[m
+[1mindex f99749f..5ef9bdb 100644[m
+[1m--- a/fixtures/pages.ts[m
+[1m+++ b/fixtures/pages.ts[m
+[36m@@ -5,6 +5,8 @@[m [mimport { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';[m
+ import { obtenerCredencialesAgente } from '../data/credentials';[m
+ import { BancosPage } from '../pages/BancosPage';[m
+ import { BoletosPage } from '../pages/BoletosPage';[m
+[32m+[m[32mimport { AdministracionPage } from '../pages/AdministracionPage';[m
+[32m+[m[32mimport { MovimientosPage } from '../pages/MovimientosPage';[m
+ [m
+ const tiempoParaOtpManual = 120_000;[m
+ [m
+[36m@@ -14,6 +16,8 @@[m [minterface Pages {[m
+   recargaBilleteraPage: RecargaBilleteraPage;[m
+   bancosPage: BancosPage;[m
+   boletosPage: BoletosPage;[m
+[32m+[m[32m  administracionPage: AdministracionPage;[m
+[32m+[m[32m  movimientosPage: MovimientosPage;[m
+   iniciarSesionAgente(): Promise<void>;[m
+ }[m
+ [m
+[36m@@ -36,6 +40,14 @@[m [mexport const test = base.extend<Pages>({[m
+     await use(new BoletosPage(page));[m
+   },[m
+ [m
+[32m+[m[32m  administracionPage: async ({ page }, use) => {[m
+[32m+[m[32m    await use(new AdministracionPage(page));[m
+[32m+[m[32m  },[m
+[32m+[m
+[32m+[m[32m  movimientosPage: async ({ page }, use) => {[m
+[32m+[m[32m    await use(new MovimientosPage(page));[m
+[32m+[m[32m  },[m
+[32m+[m
+ [m
+   iniciarSesionAgente: async ({ loginPage, headless }, use, infoPrueba) => {[m
+     await use(async () => {[m
+[1mdiff --git a/locators/administracionLocators.ts b/locators/administracionLocators.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ba0b5ea[m
+[1m--- /dev/null[m
+[1m+++ b/locators/administracionLocators.ts[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mimport { Page } from '@playwright/test';[m
+[32m+[m
+[32m+[m[32mexport const administracionLocators = (page: Page) => ({[m
+[32m+[m[32m  btnMovimientos: page.getByRole('button', { name: 'Movimientos', exact: true }),[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mexport type AdministracionLocators = ReturnType<typeof administracionLocators>;[m
+[1mdiff --git a/locators/homeLocators.ts b/locators/homeLocators.ts[m
+[1mindex 5110fdc..e54b144 100644[m
+[1m--- a/locators/homeLocators.ts[m
+[1m+++ b/locators/homeLocators.ts[m
+[36m@@ -2,7 +2,7 @@[m [mimport { Page } from '@playwright/test';[m
+ [m
+ export const homeLocators = (page: Page) => ({[m
+   // Encabezado[m
+[31m-  btnInicio: page.getByRole('button', { name: 'Go to home', exact: true }),[m
+[32m+[m[32m  btnInicio: page.getByRole('button', { name: 'Ir al inicio', exact: true }),[m
+   btnAgente: page.getByRole('button', { name: 'Agent', exact: true }),[m
+   btnAgregar: page.getByRole('button', { name: 'Add', exact: true }),[m
+   btnNotificaciones: page.getByRole('button', { name: 'Notifications', exact: true }),[m
+[36m@@ -23,7 +23,7 @@[m [mexport const homeLocators = (page: Page) => ({[m
+   btnReportar: page.getByRole('button', { name: 'Report', exact: true }),[m
+   btnTutoriales: page.getByRole('button', { name: 'Tutorials', exact: true }),[m
+   lnkSoporte: page.getByRole('link', { name: 'Support', exact: true }),[m
+[31m-  btnAdministracion: page.getByRole('button', { name: 'Administration', exact: true }),[m
+[32m+[m[32m  btnAdministracion: page.getByRole('button', { name: 'Administración', exact: true }),[m
+   btnChatSoporte: page.getByRole('button', { name: 'Open support chat', exact: true }),[m
+ });[m
+ [m
+[1mdiff --git a/locators/movimientosLocators.ts b/locators/movimientosLocators.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0e697ce[m
+[1m--- /dev/null[m
+[1m+++ b/locators/movimientosLocators.ts[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mimport { Page } from '@playwright/test';[m
+[32m+[m
+[32m+[m[32mexport const movimientosLocators = (page: Page) => ({[m
+[32m+[m[32m  btnFiltro: (nombre: string) => page.getByRole('button', { name: nombre, exact: true }),[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mexport type MovimientosLocators = ReturnType<typeof movimientosLocators>;[m
+[1mdiff --git a/pages/AdministracionPage.ts b/pages/AdministracionPage.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..68c1fd0[m
+[1m--- /dev/null[m
+[1m+++ b/pages/AdministracionPage.ts[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32mimport { Page } from '@playwright/test';[m
+[32m+[m[32mimport { administracionLocators, AdministracionLocators } from '../locators/administracionLocators';[m
+[32m+[m
+[32m+[m[32mexport class AdministracionPage {[m
+[32m+[m[32m  private readonly ui: AdministracionLocators;[m
+[32m+[m
+[32m+[m[32m  constructor(private readonly page: Page) {[m
+[32m+[m[32m    this.ui = administracionLocators(page);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  async verMovimientos(): Promise<void> {[m
+[32m+[m[32m    await this.ui.btnMovimientos.click();[m
+[32m+[m[32m    await this.page.waitForURL(/\/transactions-history/);[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[1mdiff --git a/pages/HomePage.ts b/pages/HomePage.ts[m
+[1mindex 8efb252..9a2bebb 100644[m
+[1m--- a/pages/HomePage.ts[m
+[1m+++ b/pages/HomePage.ts[m
+[36m@@ -31,6 +31,15 @@[m [mexport class HomePage {[m
+     await this.ui.btnBoletos.click();[m
+   }[m
+ [m
+[32m+[m[32m  async abrirAdministracion(): Promise<void> {[m
+[32m+[m[32m    await this.ui.btnAdministracion.click();[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  async volverAlInicio(): Promise<void> {[m
+[32m+[m[32m    await this.ui.btnInicio.click();[m
+[32m+[m[32m    await this.page.waitForURL(/\/home$/);[m
+[32m+[m[32m  }[m
+[32m+[m
+   async obtenerSaldo(): Promise<number> {[m
+     return aCentavos(await this.ui.saldo.innerText());[m
+   }[m
+[1mdiff --git a/pages/MovimientosPage.ts b/pages/MovimientosPage.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..de557cb[m
+[1m--- /dev/null[m
+[1m+++ b/pages/MovimientosPage.ts[m
+[36m@@ -0,0 +1,18 @@[m
+[32m+[m[32mimport { Page } from '@playwright/test';[m
+[32m+[m[32mimport { movimientosLocators, MovimientosLocators } from '../locators/movimientosLocators';[m
+[32m+[m
+[32m+[m[32mconst FILTROS = ['Ingresos', 'Egresos', 'Pendiente', 'Tarjeta', 'Link', 'QR', 'Liquidaciones', 'Todos'];[m
+[32m+[m
+[32m+[m[32mexport class MovimientosPage {[m
+[32m+[m[32m  private readonly ui: MovimientosLocators;[m
+[32m+[m
+[32m+[m[32m  constructor(page: Page) {[m
+[32m+[m[32m    this.ui = movimientosLocators(page);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  async recorrerFiltros(): Promise<void> {[m
+[32m+[m[32m    for (const filtro of FILTROS) {[m
+[32m+[m[32m      await this.ui.btnFiltro(filtro).click();[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[1mdiff --git a/tests/administracion-movimientos.positive.spec.ts b/tests/administracion-movimientos.positive.spec.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..561189a[m
+[1m--- /dev/null[m
+[1m+++ b/tests/administracion-movimientos.positive.spec.ts[m
+[36m@@ -0,0 +1,25 @@[m
+[32m+[m[32mimport { test } from '../fixtures/pages';[m
+[32m+[m[32mimport { forzarEspanol } from '../utils/idioma';[m
+[32m+[m
+[32m+[m[32mtest.use({ storageState: '.auth/user.json' });[m
+[32m+[m[32mtest.use({ locale: 'es-HN', trace: 'off' });[m
+[32m+[m[32m// Pausa de 2 segundos después de cada acción (sin pausa en CI).[m
+[32m+[m[32mtest.use({ launchOptions: { slowMo: process.env.CI ? 0 : 2000 } });[m
+[32m+[m
+[32m+[m[32mtest.describe('Administración - movimientos', () => {[m
+[32m+[m[32m  test([m
+[32m+[m[32m    'Consulta los movimientos, recorre los filtros y vuelve al home',[m
+[32m+[m[32m    { tag: '@administracion' },[m
+[32m+[m[32m    async ({ page, homePage, administracionPage, movimientosPage }) => {[m
+[32m+[m[32m      await forzarEspanol(page);[m
+[32m+[m
+[32m+[m[32m      await homePage.goto();[m
+[32m+[m[32m      await homePage.expectCargada();[m
+[32m+[m
+[32m+[m[32m      await homePage.abrirAdministracion();[m
+[32m+[m[32m      await administracionPage.verMovimientos();[m
+[32m+[m[32m      await movimientosPage.recorrerFiltros();[m
+[32m+[m[32m      await homePage.volverAlInicio();[m
+[32m+[m[32m    },[m
+[32m+[m[32m  );[m
+[32m+[m[32m});[m
+[1mdiff --git a/utils/idioma.ts b/utils/idioma.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..24a461d[m
+[1m--- /dev/null[m
+[1m+++ b/utils/idioma.ts[m
+[36m@@ -0,0 +1,9 @@[m
+[32m+[m[32mimport { Page } from '@playwright/test';[m
+[32m+[m
+[32m+[m[32m// La sesión guardada (.auth/user.json) recuerda el idioma del portal en localStorage (i18nextLng),[m
+[32m+[m[32m// y el portal le da prioridad sobre el locale del navegador. Llamar antes del primer goto().[m
+[32m+[m[32mexport async function forzarEspanol(page: Page): Promise<void> {[m
+[32m+[m[32m  await page.addInitScript(() => {[m
+[32m+[m[32m    window.localStorage.setItem('i18nextLng', 'es');[m
+[32m+[m[32m  });[m
+[32m+[m[32m}[m

@@ -31,7 +31,7 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL,
-    locale: 'en-US',
+    locale: 'es-HN',
     headless: !!process.env.CI,
     launchOptions: {
       slowMo: process.env.CI ? 0 : 1000,

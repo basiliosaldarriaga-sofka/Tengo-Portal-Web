@@ -8,8 +8,8 @@ export interface CompraBoletos {
 
 export const BOLETO = {
   partido: '[QA] Olimpia vs Motagua',
-  localidad: 'Sombra sur (L 20.00)',
-  precio: 20,
+  localidad: 'Sol centro (L 10.00)',
+  precio: 10,
 };
 
 export function datosCompraBoletos(): CompraBoletos {
