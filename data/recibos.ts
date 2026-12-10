@@ -18,10 +18,34 @@ function lectorRecibo(texto: string): (formato: RegExp) => string {
 function leerCamposComunes(campo: (formato: RegExp) => string): Omit<ReciboPago, 'identidad' | 'celular'> {
   return {
     numeroRecibo: campo(/N[°º]\s*Recibo\s*((?:R-)?\d+)/i),
-    fecha: campo(/Fecha y hora\s*(\d{2}\/\d{2}\/\d{4})\b/i),
+    fecha: campo(/Fecha y hora\s*(\d{1,2}\/\d{1,2}\/\d{4})\b/i).replace(/\b\d(?=\/)/g, '0$&'),
     agentePago: campo(/Agente de pago\s*(.*?)\s*Cliente/i),
     cliente: campo(/Cliente\s*(.*?)\s*(?:Identidad|DNI)/i),
     monto: campo(/Monto de pago\s*(?:\(HNL\)\s*)?(L\s*[\d,]+\.\d{2})\b/i).replace(/\s/g, ''),
+  };
+}
+
+export type ReciboPagoTarjeta = {
+  numeroRecibo: string;
+  fecha: string;
+  agentePago: string;
+  empresa: string;
+  servicio: string;
+  tarjeta: string;
+  idTransaccion: string;
+  monto: string;
+};
+
+export function leerReciboPagoTarjeta(texto: string): ReciboPagoTarjeta {
+  const campo = lectorRecibo(texto);
+  const { numeroRecibo, fecha, monto } = leerCamposComunes(campo);
+  return {
+    numeroRecibo, fecha, monto,
+    agentePago: campo(/Agente de pago\s*(.*?)\s*Empresa/i),
+    empresa: campo(/Empresa\s*(.*?)\s*Tipo de servicio/i),
+    servicio: campo(/Tipo de servicio\s*(.*?)\s*Número de tarjeta de crédito/i),
+    tarjeta: campo(/Número de tarjeta de crédito\s*(\d+)/i),
+    idTransaccion: campo(/ID\s*Transacción\s*(\d+)/i),
   };
 }
 

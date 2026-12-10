@@ -17,6 +17,11 @@ export class HomePage {
     await this.ui.btnEnvia.click();
   }
 
+  async abrirBancos(): Promise<void> {
+    await expect(this.ui.btnBancos).toBeEnabled();
+    await this.ui.btnBancos.click();
+  }
+
   async expectCargada(timeout?: number): Promise<void> {
     await test.step('Validar Home cargado', async () => {
       await expect(this.page).toHaveURL(/\/home$/, { timeout });

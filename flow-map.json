@@ -27,9 +27,15 @@
     { "id": "envio-resumen", "title": "Resumen de envío", "subtitle": "Validación del remitente, celular y monto", "icon": "wallet", "x": 1500, "y": 440,
       "code": "WEB-09|WEB-10|expectResumenEnvio", "steps": "preparar el envío|resumen del envío" },
     { "id": "envio-recibo", "title": "Comprobante de envío", "subtitle": "Número de recibo e ID de transacción", "icon": "receipt", "x": 1840, "y": 440,
-      "code": "confirmarEnvioYObservarRecibo", "steps": "confirmar envío y verificar el recibo" }
+      "code": "confirmarEnvioYObservarRecibo", "steps": "confirmar envío y verificar el recibo" },
+    { "id": "pago-tarjeta-resumen", "title": "Pago de tarjeta Ficohsa", "subtitle": "Consulta en HNL y revisión del monto", "icon": "wallet", "x": 1500, "y": 606,
+      "code": "WEB-11", "steps": "consultar tarjeta ficohsa|resumen del pago de tarjeta" },
+    { "id": "pago-tarjeta-recibo", "title": "Recibo de pago de tarjeta", "subtitle": "Comprobante e ID de transacción", "icon": "receipt", "x": 1840, "y": 606,
+      "code": "expectReciboPago", "steps": "confirmar pago de tarjeta y verificar el recibo" },
+    { "id": "pago-bancos-consulta", "title": "Consulta bancaria", "subtitle": "Envío de datos del producto", "icon": "wallet", "x": 1500, "y": 772,
+      "code": "WEB-18", "steps": "consultar producto bancario" }
   ],
-  "stepOrder": ["envio-recibo", "envio-resumen", "recarga-confirmada", "recarga-resumen", "recarga-rechazada", "campos", "error", "home", "otp", "login"],
+  "stepOrder": ["pago-bancos-consulta", "pago-tarjeta-recibo", "pago-tarjeta-resumen", "envio-recibo", "envio-resumen", "recarga-confirmada", "recarga-resumen", "recarga-rechazada", "campos", "error", "home", "otp", "login"],
   "edges": [
     { "from": "login", "to": "campos", "label": "Campos incompletos", "dashed": true },
     { "from": "login", "to": "error", "label": "Credenciales inválidas" },
@@ -40,6 +46,9 @@
     { "from": "home", "to": "recarga-resumen", "label": "Datos válidos" },
     { "from": "recarga-resumen", "to": "recarga-confirmada", "label": "Confirmar" },
     { "from": "home", "to": "envio-resumen", "label": "Envía" },
-    { "from": "envio-resumen", "to": "envio-recibo", "label": "Confirmar" }
+    { "from": "envio-resumen", "to": "envio-recibo", "label": "Confirmar" },
+    { "from": "home", "to": "pago-tarjeta-resumen", "label": "Bancos" },
+    { "from": "pago-tarjeta-resumen", "to": "pago-tarjeta-recibo", "label": "Confirmar pago" },
+    { "from": "home", "to": "pago-bancos-consulta", "label": "Consultar" }
   ]
 }

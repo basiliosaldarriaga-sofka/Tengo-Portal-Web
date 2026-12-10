@@ -8,14 +8,15 @@ export function leerCasosCsv<Datos>(
   rutaRelativa: string,
   columnas: readonly string[],
   validar: (campos: string[]) => ResultadoFila<Datos>,
-  columnaOpcional?: string,
+  columnasOpcionales?: string | readonly string[],
+  permitirCamposVacios = false,
 ): CasoCsv<Datos>[] {
   const ruta = resolve(__dirname, '..', rutaRelativa);
   if (!existsSync(ruta)) return [];
 
   const [encabezado, ...filas] = readFileSync(ruta, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
   const encabezadoBase = columnas.join(',');
-  const encabezadoExtendido = columnaOpcional ? `${encabezadoBase},${columnaOpcional}` : encabezadoBase;
+  const encabezadoExtendido = columnasOpcionales ? [encabezadoBase, columnasOpcionales].flat().join(',') : encabezadoBase;
   const encabezadoLeido = encabezado.trim();
   if (encabezadoLeido !== encabezadoBase && encabezadoLeido !== encabezadoExtendido) {
     throw new Error(`${rutaRelativa}: el encabezado debe ser ${encabezadoExtendido}.`);
@@ -30,7 +31,7 @@ export function leerCasosCsv<Datos>(
     const campos = formatoFila.exec(linea)?.slice(1).map((campo) =>
       campo.trim().replace(/^"|"$/g, '').replace(/""/g, '"').trim(),
     );
-    if (!campos || campos.some((campo) => !campo)) {
+    if (!campos || (!permitirCamposVacios && campos.some((campo) => !campo))) {
       return [{ fila, error: `Completa las columnas ${encabezadoLeido}, separadas por comas.` }];
     }
     return [{ fila, ...validar(campos) }];

@@ -1,5 +1,6 @@
 import { test as base, type BrowserContext } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
+import { BancosPage } from '../pages/BancosPage';
 import { EnvioDineroPage } from '../pages/EnvioDineroPage';
 import { LoginPage } from '../pages/LoginPage';
 import { RecargaBilleteraPage } from '../pages/RecargaBilleteraPage';
@@ -13,6 +14,7 @@ type SesionAgente = { contexto: BrowserContext; autenticada: boolean };
 type Pages = {
   loginPage: LoginPage;
   homePage: HomePage;
+  bancosPage: BancosPage;
   envioDineroPage: EnvioDineroPage;
   recargaBilleteraPage: RecargaBilleteraPage;
   iniciarSesionAgente: () => Promise<void>;
@@ -47,6 +49,9 @@ export const test = base.extend<Pages, { sesionAgente: SesionAgente | undefined 
   },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+  bancosPage: async ({ page }, use) => {
+    await use(new BancosPage(page));
   },
   envioDineroPage: async ({ page }, use) => {
     await use(new EnvioDineroPage(page));

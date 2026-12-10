@@ -5,6 +5,7 @@ const cli = join(dirname(require.resolve('@playwright/test/package.json')), 'cli
 const ejecucion = spawnSync(process.execPath, [
   cli, 'test',
   'tests/login-agente.positive.spec.ts',
+  'tests/pago-bancos.positive.spec.ts',
   'tests/recarga-billetera.negative.spec.ts',
   'tests/recarga-billetera.positive.spec.ts',
   'tests/transferencia-envio.positive.spec.ts',

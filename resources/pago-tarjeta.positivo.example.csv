@@ -1,0 +1,11 @@
+TARJETA,MONTO,BANCO,TIPO_PAGO,CREDITO,DOCUMENTO,PRESTAMO,TIPO_IDENTIFICACION,IDENTIFICACION,NOMBRE_PAGADOR,CLIENTE_UNICO,IDENTIDAD
+,,Banco Promerica,Préstamos (HNL),100001,100002,,,,,,
+0000000000000000,,Banco Promerica,Tarjetas (HNL),,,,1,100003,Persona de Prueba,,
+0000000000000000,,Banco Promerica,Tarjetas (USD),,,,2,100004,Persona de Prueba,,
+,,Banco Lafise,Préstamos (HNL),,200001,200002,,,,,
+0000000000000000,,Banco Lafise,Tarjetas (USD),,200003,,,,,,
+0000000000000000,,Banco Lafise,Tarjetas (HNL),,200004,,,,,,
+,,Banco Azteca,Préstamos (HNL),,,,,,,300001,
+,,Banco Popular,Préstamos (HNL),,,,,,,,400001
+,,Banco Davivienda,Préstamos (HNL),,,500001,,,,,
+0000000000000000,,Banco Davivienda,Tarjetas (HNL),,,,,,,,
