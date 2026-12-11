@@ -1,0 +1,31 @@
+{
+  "casos": [
+    {
+      "titulo": "Revisar el resultado de consultar una tarjeta HNL de Promerica",
+      "perfil": "Agente",
+      "alcance": "Desde la selección del producto hasta el resultado de Consultar",
+      "columnasCsv": ["BANCO", "TIPO_PAGO", "TARJETA", "TIPO_IDENTIFICACION", "IDENTIFICACION", "NOMBRE_PAGADOR"],
+      "reutilizar": [
+        "tests/pago-bancos.positive.spec.ts",
+        "pages/BancosPage.ts",
+        "locators/bancosLocators.ts",
+        "data/pagoTarjeta.ts",
+        "resources/pago-tarjeta.positivo.example.csv"
+      ],
+      "accesoQa": "pendiente",
+      "datosQa": "pendiente",
+      "pasos": [
+        {
+          "accion": "Seleccionar Tarjetas (HNL) en Tipo de pago y completar los campos aplicables",
+          "evidencia": "Snapshot de WEB-18 para Promerica HNL",
+          "resultadoEsperado": "Se muestra Número de tarjeta de crédito o de préstamo Promerica y los campos de identificación del pagador",
+          "evidenciaResultado": "El snapshot de WEB-18 muestra la opción seleccionada y los campos visibles"
+        },
+        {
+          "accion": "Pulsar Consultar con los datos del caso",
+          "evidencia": "Locator de Codegen getByRole('button', { name: 'Consultar' })"
+        }
+      ]
+    }
+  ]
+}

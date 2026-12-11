@@ -90,6 +90,11 @@ Framework de automatización E2E para el **portal web de TENGO** (fintech de Hon
 - `npx playwright test --grep @tag` → filtrar por etiqueta
 - `npx playwright test --ui` → modo interactivo
 - `npx playwright show-report` → abrir reporte HTML
+- `npm run qa:diagnostico` → agrupar los fallos que tengan evidencia en `test-results/`
+- `npm run qa:local` → verificar el diagnóstico, los lectores CSV y los recibos con datos ficticios
+- `npm run qa:preparar -- <ruta-del-json>` → revisar la evidencia y los pendientes de un nuevo caso
+
+Para analizar fallos anteriores o preparar casos desde capturas cuando falte acceso al portal, consulta [.agents/skills/diagnosticar-qa-local/SKILL.md](.agents/skills/diagnosticar-qa-local/SKILL.md).
 
 ## Protocolo de trabajo del asistente
 Ante cada solicitud de implementación o cambio:
