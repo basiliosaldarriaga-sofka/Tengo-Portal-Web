@@ -10,7 +10,10 @@
     "test:smoke": "playwright test --grep @smoke --grep-invert explorar",
     "test:regression": "playwright test --grep-invert \"@quarantine|explorar|@agente\"",
     "qa:report": "playwright test tests/login.negative.spec.ts --add-reporter=./utils/reporteQa.ts --trace=off",
-    "qa:report:agente": "node utils/ejecutarSuiteAgente.cjs"
+    "qa:report:agente": "node utils/ejecutarSuiteAgente.cjs",
+    "qa:diagnostico": "node utils/diagnosticarQa.cjs",
+    "qa:preparar": "node utils/prepararCasosQa.cjs",
+    "qa:local": "tsc --outDir test-results/qa-local/compilado --rootDir . && node --test --test-isolation=none utils/qa-local.test.cjs"
   },
   "keywords": [],
   "author": "",
